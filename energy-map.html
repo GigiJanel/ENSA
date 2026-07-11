@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENSA Neoenergy Energy Potential Map</title>
+<style>
+:root {
+  --gold:#ffcf00; --lime:#7cd500; --green:#4d8f10; --ink:#1a2016;
+  --sage:#eef2e7; --land:#dbe4cd; --border:#a7bd88; --panel:#ffffff;
+  --muted:#53624c; --line:rgba(26,32,22,.12);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; width:100%; height:100%; font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:transparent; }
+button { font:inherit; }
+.map-app { width:100%; height:100%; background:transparent; overflow:hidden; }
+.map-topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:18px 22px 10px; }
+.map-brand, .map-region { display:flex; align-items:center; gap:10px; color:var(--ink); font-weight:800; }
+.sun-mark { width:24px; height:24px; border-radius:50%; background:linear-gradient(180deg, var(--gold) 0 50%, var(--lime) 50% 100%); box-shadow:0 0 0 1px rgba(26,32,22,.12); }
+.map-region { color:var(--green); font-size:.9rem; text-align:right; }
+.map-intro { padding:10px 22px 14px; max-width:780px; }
+.eyebrow { margin:0 0 8px; color:var(--green); font-size:.72rem; font-weight:900; letter-spacing:.16em; text-transform:uppercase; }
+h1 { margin:0 0 10px; font-size:clamp(1.7rem, 4vw, 2.8rem); line-height:1.05; letter-spacing:0; }
+.lede { margin:0; max-width:720px; color:var(--muted); font-size:clamp(.95rem, 1.5vw, 1.05rem); line-height:1.55; }
+.map-topbar, .map-intro, .source-note { display:none; }
+.map-shell { position:relative; width:100%; height:100%; margin:0; border:0; border-radius:0; background:transparent; overflow:hidden; box-shadow:none; }
+svg { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; }
+svg.is-dragging { cursor:grabbing; }
+.country { fill:var(--land); stroke:var(--border); stroke-width:1.4; vector-effect:non-scaling-stroke; }
+.country-label { fill:rgba(26,32,22,.42); font-size:14px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; pointer-events:none; }
+.marker { cursor:pointer; transition:opacity .16s ease; }
+.marker.is-dimmed { opacity:.16; }
+.marker-hit { fill:transparent; pointer-events:all; }
+.marker-glow { opacity:.52; pointer-events:none; transition:r .16s ease, opacity .16s ease; }
+.marker-core { stroke:#fff; stroke-width:2; transition:r .16s ease; }
+.marker-ring { fill:none; stroke-width:2.6; opacity:.95; }
+.marker:hover .marker-glow, .marker.is-selected .marker-glow { opacity:.78; }
+.marker:hover .marker-core, .marker.is-selected .marker-core { filter:drop-shadow(0 5px 10px rgba(26,32,22,.22)); }
+.legend { position:absolute; left:16px; right:16px; bottom:14px; z-index:4; display:flex; flex-wrap:wrap; gap:8px; pointer-events:auto; }
+.chip { border:1px solid rgba(26,32,22,.12); border-radius:999px; background:rgba(255,255,255,.82); color:var(--ink); padding:8px 11px; font-size:.78rem; font-weight:850; line-height:1; cursor:pointer; box-shadow:0 8px 24px -18px rgba(26,32,22,.5); }
+.chip.is-active { background:var(--ink); color:#fff; border-color:var(--ink); }
+.chip::before { content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; background:var(--chip-color, var(--green)); }
+.chip[data-category="all"]::before { background:linear-gradient(135deg, var(--gold), var(--lime)); }
+.zoom-controls { position:absolute; top:16px; right:16px; z-index:5; display:grid; gap:8px; }
+.zoom-controls button { width:38px; height:38px; border:1px solid rgba(26,32,22,.12); border-radius:8px; background:rgba(255,255,255,.9); color:var(--ink); font-size:1.2rem; font-weight:900; cursor:pointer; }
+.info-panel { position:absolute; top:16px; right:66px; z-index:6; width:min(330px, calc(100% - 102px)); border:1px solid rgba(26,32,22,.14); border-radius:12px; background:#fff; padding:20px; box-shadow:0 24px 54px -32px rgba(26,32,22,.62); transform:translateY(-8px); opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; }
+.info-panel.is-open { transform:translateY(0); opacity:1; pointer-events:auto; }
+.panel-close { position:absolute; top:10px; right:10px; width:30px; height:30px; border:0; border-radius:6px; background:rgba(26,32,22,.06); color:var(--ink); cursor:pointer; font-weight:900; }
+.panel-kicker { margin:0 34px 8px 0; font-size:.72rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+.panel-title { margin:0 34px 8px 0; font-size:1.25rem; line-height:1.16; font-weight:900; }
+.panel-place { margin:0 0 14px; color:#46543f; font-size:.9rem; font-weight:750; }
+.panel-copy { margin:0; color:#46543f; font-size:.94rem; line-height:1.55; }
+.focus-tag { display:none; margin-top:14px; border-radius:999px; background:rgba(111,168,46,.14); color:var(--green); padding:8px 10px; font-size:.75rem; font-weight:900; }
+.focus-tag.is-visible { display:inline-block; }
+.tooltip { position:absolute; z-index:7; max-width:260px; transform:translate(-50%, calc(-100% - 12px)); border-radius:8px; background:rgba(26,32,22,.92); color:#fff; padding:8px 10px; font-size:.78rem; font-weight:800; pointer-events:none; opacity:0; transition:opacity .12s ease; }
+.tooltip.is-visible { opacity:1; }
+.source-note { margin:0; padding:0 22px 18px; color:rgba(26,32,22,.52); font-size:.76rem; }
+@media (max-width:720px) {
+  .map-app { min-height:0; }
+  .map-topbar { align-items:flex-start; padding:16px 16px 8px; }
+  .map-region { max-width:180px; font-size:.78rem; justify-content:flex-end; }
+  .map-intro { padding:8px 16px 12px; }
+  .map-shell { height:100%; min-height:0; margin:0; border-radius:0; }
+  .legend { left:10px; right:10px; bottom:10px; max-height:82px; overflow:auto; }
+  .chip { padding:8px 9px; font-size:.72rem; }
+  .zoom-controls { top:10px; right:10px; }
+  .info-panel { top:auto; right:0; bottom:0; width:100%; max-height:55%; border-radius:14px 14px 0 0; overflow:auto; }
+  .source-note { padding-inline:16px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition:none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<div class="map-app">
+  <header class="map-topbar">
+    <div class="map-brand"><span class="sun-mark" aria-hidden="true"></span><span>ensa &middot; Neoenergy</span></div>
+    <div class="map-region">Georgia &middot; Armenia — Sustainable energy potential</div>
+  </header>
+  <section class="map-intro">
+    <p class="eyebrow">South Caucasus &middot; energy potential</p>
+    <h1>Where the region's clean energy actually is</h1>
+    <p class="lede">Georgia and Armenia, mapped by resource and by opportunity — from world-class solar to the industrial waste heat ENSA turns back into power. Tap a site to explore.</p>
+  </section>
+  <section class="map-shell" aria-label="Interactive map of sustainable energy potential in Georgia and Armenia">
+    <svg id="map" role="img" aria-label="Georgia and Armenia energy potential map">
+      <defs id="defs"></defs>
+      <g id="world"></g>
+      <g id="labels"></g>
+      <g id="markers"></g>
+    </svg>
+    <div class="zoom-controls" aria-label="Map zoom controls">
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+    </div>
+    <div class="legend" id="legend" aria-label="Map filters"></div>
+    <aside class="info-panel" id="panel" aria-live="polite" aria-label="Selected energy site">
+      <button type="button" class="panel-close" aria-label="Close site details">×</button>
+      <p class="panel-kicker" id="panelCategory"></p>
+      <h2 class="panel-title" id="panelTitle">Select a site</h2>
+      <p class="panel-place" id="panelPlace"></p>
+      <p class="panel-copy" id="panelCopy"></p>
+      <span class="focus-tag" id="focusTag">Core ENSA focus — heat-to-power</span>
+    </aside>
+    <div class="tooltip" id="tooltip"></div>
+  </section>
+  <p class="source-note">Indicative locations, for illustration.</p>
+</div>
+<script>
+const countries = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Georgia","iso":"GEO"},"geometry":{"type":"MultiPolygon","coordinates":[[[[43.4395,41.1071],[43.4334,41.1555],[43.4023,41.1766],[43.359,41.1901],[43.2793,41.1852],[43.2055,41.1992],[43.1528,41.2364],[43.141,41.2648],[43.1713,41.2879],[43.149,41.3071],[43.0571,41.3528],[42.9067,41.4668],[42.8217,41.4924],[42.7879,41.5637],[42.7541,41.5789],[42.6824,41.5857],[42.6068,41.5788],[42.5674,41.5593],[42.5079,41.4701],[42.4664,41.4398],[42.2111,41.4867],[41.9258,41.4957],[41.8235,41.4324],[41.7794,41.4405],[41.7018,41.4716],[41.5101,41.5175],[41.7018,41.7054],[41.7588,41.8171],[41.763,41.97],[41.6633,42.1469],[41.4888,42.6593],[41.4194,42.7376],[41.1287,42.8281],[41.0616,42.9309],[40.8366,43.0635],[40.524,43.121],[40.4621,43.1457],[40.1906,43.3124],[39.9783,43.4198],[40.0237,43.4849],[40.0846,43.5531],[40.1502,43.5698],[40.5189,43.512],[40.648,43.5339],[40.8017,43.4799],[40.942,43.4181],[41.0831,43.3745],[41.3582,43.3334],[41.5806,43.2192],[42.05,43.1901],[42.1223,43.2073],[42.2797,43.2281],[42.419,43.2242],[42.566,43.1551],[42.7606,43.1696],[42.89,43.1326],[42.9916,43.0915],[43.0002,43.0497],[43.0892,42.9891],[43.3479,42.8967],[43.5578,42.8445],[43.623,42.8077],[43.7826,42.747],[43.7987,42.7278],[43.7954,42.703],[43.7499,42.6575],[43.7384,42.617],[43.7599,42.5938],[43.826,42.5715],[43.9574,42.5666],[44.0047,42.5956],[44.1027,42.6164],[44.3295,42.7035],[44.5059,42.7486],[44.5765,42.7485],[44.6443,42.7347],[44.6918,42.7096],[44.7711,42.6168],[44.8505,42.7468],[44.871,42.7564],[45.0716,42.6941],[45.1603,42.675],[45.2082,42.6482],[45.3438,42.5298],[45.5629,42.5357],[45.6556,42.5177],[45.7053,42.4981],[45.7275,42.475],[45.6884,42.3574],[45.6343,42.2347],[45.6386,42.2051],[45.7266,42.1589],[45.846,42.11],[45.954,42.0354],[46.0484,42.0087],[46.2127,41.9899],[46.4299,41.891],[46.3482,41.7902],[46.3025,41.7571],[46.2019,41.7369],[46.1843,41.7021],[46.1821,41.6571],[46.1905,41.6249],[46.2035,41.6126],[46.2547,41.6021],[46.3055,41.5077],[46.385,41.4599],[46.5088,41.4056],[46.6189,41.3438],[46.6726,41.2868],[46.6264,41.1597],[46.5344,41.0886],[46.4579,41.0702],[46.1707,41.1979],[46.0312,41.1673],[45.922,41.1867],[45.7928,41.2244],[45.7255,41.2616],[45.6957,41.289],[45.7156,41.3376],[45.4223,41.4253],[45.281,41.4496],[45.2172,41.4232],[44.9759,41.2775],[44.8113,41.2594],[44.8109,41.2486],[44.8485,41.2202],[44.8414,41.2114],[44.5648,41.2082],[44.473,41.191],[44.2273,41.2133],[44.1465,41.2034],[44.0772,41.1825],[43.9092,41.159],[43.7932,41.1311],[43.4395,41.1071]]]]}},{"type":"Feature","properties":{"name":"Armenia","iso":"ARM"},"geometry":{"type":"MultiPolygon","coordinates":[[[[44.7683,39.7035],[44.7338,39.7465],[44.5604,39.8876],[44.3996,39.9958],[44.2893,40.0404],[44.178,40.0357],[44.0054,40.0141],[43.942,40.0231],[43.7917,40.0703],[43.6662,40.1264],[43.6833,40.1497],[43.7099,40.1665],[43.6781,40.2393],[43.6084,40.3566],[43.6158,40.3933],[43.5693,40.4824],[43.6679,40.5741],[43.7129,40.6478],[43.7227,40.7195],[43.6965,40.7941],[43.6316,40.929],[43.5917,40.9682],[43.5175,41.0048],[43.4553,41.0647],[43.4395,41.1071],[43.7932,41.1311],[43.9092,41.159],[44.0772,41.1825],[44.1465,41.2034],[44.2273,41.2133],[44.473,41.191],[44.5648,41.2082],[44.8414,41.2114],[44.8485,41.2202],[44.8109,41.2486],[44.8113,41.2594],[44.9759,41.2775],[45.0014,41.291],[45.0229,41.2457],[45.0848,41.1955],[45.1523,41.1751],[45.1886,41.1474],[45.1902,41.1264],[45.0707,41.1008],[45.0626,41.0881],[45.0705,41.0756],[45.1061,41.0693],[45.2734,41.0063],[45.3689,41.0049],[45.4191,40.9857],[45.4442,40.948],[45.5875,40.8469],[45.5914,40.8297],[45.5794,40.8045],[45.4014,40.7071],[45.3789,40.6736],[45.3762,40.6381],[45.4544,40.5324],[45.5695,40.4168],[45.7357,40.3291],[45.9646,40.2338],[45.9676,40.1748],[45.8859,40.0249],[45.8581,40.0113],[45.6302,40.0142],[45.596,40.0028],[45.581,39.989],[45.5798,39.9775],[45.6618,39.9562],[45.7896,39.8811],[45.8632,39.8083],[45.9399,39.7766],[46.2021,39.5945],[46.3217,39.6174],[46.4814,39.5552],[46.4881,39.5128],[46.4781,39.4751],[46.3776,39.4339],[46.3651,39.4168],[46.3652,39.4025],[46.3784,39.3823],[46.5066,39.2985],[46.5848,39.2237],[46.55,39.2014],[46.4771,39.1982],[46.4203,39.2074],[46.4003,39.1922],[46.4015,39.1677],[46.4754,39.1109],[46.4898,39.0694],[46.4906,38.9067],[46.3178,38.9126],[46.1701,38.869],[46.1145,38.8778],[46.0459,39.0175],[45.9519,39.1781],[45.9774,39.2439],[45.925,39.2819],[45.7986,39.3502],[45.7663,39.3785],[45.7842,39.4172],[45.7965,39.4881],[45.7845,39.5456],[45.7505,39.5629],[45.6874,39.5641],[45.6107,39.5498],[45.4568,39.4945],[45.3499,39.5299],[45.2525,39.5955],[45.1726,39.5706],[45.1528,39.5827],[45.1486,39.6566],[45.1246,39.6963],[45.0765,39.7428],[45.0316,39.7651],[44.8672,39.7191],[44.7683,39.7035]],[[45.0236,41.0272],[45.0287,41.0539],[45.0211,41.078],[44.9943,41.0856],[44.9614,41.0792],[44.9589,41.0526],[44.969,41.0272],[45.0021,41.0158],[45.0236,41.0272]]],[[[45.5523,40.6161],[45.5144,40.5996],[45.4788,40.607],[45.4788,40.6483],[45.5045,40.6648],[45.5342,40.664],[45.5623,40.6492],[45.5523,40.6161]]]]}}]};
+const sites = [{"name":"Zugdidi–Tsaishi geothermal field","lon":41.87,"lat":42.51,"category":"geothermal","region":"Samegrelo","country":"Georgia","description":"Heart of West Georgia's 44 geothermal fields. Deep wells run 85–98°C — the low-temperature band an ORC turbine can convert to power."},{"name":"Enguri hydropower","lon":42.03,"lat":42.77,"category":"hydro","region":"Samegrelo/Svaneti","country":"Georgia","description":"Georgia's largest hydro plant; hydro supplies ~74% of national electricity."},{"name":"Zestafoni Ferroalloy Plant","lon":43.05,"lat":42.11,"category":"orc","region":"Imereti","country":"Georgia","description":"High-temperature furnace off-gas — the largest industrial waste-heat stream in Georgia."},{"name":"Kaspi cement works","lon":44.42,"lat":41.92,"category":"orc","region":"Shida Kartli","country":"Georgia","description":"Clinker cooler and preheater exhaust — the classic waste-heat-to-power source."},{"name":"Rustavi industrial belt","lon":44.99,"lat":41.55,"category":"orc","region":"Kvemo Kartli","country":"Georgia","description":"Dense heavy-industry zone near Tbilisi — the right place to screen several adjacent waste-heat sources, not just one plant."},{"name":"Rustavi Azot fertilizer complex","lon":45.02,"lat":41.56,"category":"orc","region":"Kvemo Kartli","country":"Georgia","description":"Nitrogen and chemical production needs steam, compression and continuous utilities — exactly the operating pattern where heat recovery should be checked."},{"name":"Rustavi Steel · metallurgical plant","lon":45.00,"lat":41.53,"category":"orc","region":"Kvemo Kartli","country":"Georgia","description":"The city’s steel and metallurgical base carries furnace, reheating and off-gas heat streams that can fit industrial ORC screening."},{"name":"Tbilisi–Rustavi data & mining loads","lon":44.88,"lat":41.60,"category":"grid","region":"Tbilisi / Kvemo Kartli","country":"Georgia","description":"Mining farms and data-center loads run steadily and reject heat constantly. ORC is strongest where that load is paired with gensets, engine exhaust or higher-temperature liquid cooling."},{"name":"RMG mine · Kazreti","lon":44.55,"lat":41.42,"category":"orc","region":"Kvemo Kartli","country":"Georgia","description":"Copper–gold operation with on-site gensets — where power comes from engines, ORC economics are strongest."},{"name":"Gardabani plains","lon":45.09,"lat":41.46,"category":"solar","region":"Kvemo Kartli","country":"Georgia","description":"Southeast lowlands and Georgia's thermal-balancing hub; emerging utility-scale solar."},{"name":"Ararat & Armavir valleys","lon":44.05,"lat":40.1,"category":"solar","region":"Ararat/Armavir","country":"Armenia","description":"Armenia's solar heartland: 1,720 kWh/m² a year. National solar passed 1.1 GW in 2025."},{"name":"Masrik-1 solar · Lake Sevan","lon":45.73,"lat":40.18,"category":"solar","region":"Gegharkunik","country":"Armenia","description":"Flagship utility-scale PV; with solar ~15% of generation, the frontier is firming and storage."},{"name":"Syunik geothermal (Jermaghbyur–Karkar)","lon":46.0,"lat":39.62,"category":"geothermal","region":"Syunik","country":"Armenia","description":"Volcanic geothermal, higher-grade than Georgia's aquifers; the government's flagship geothermal prospect. Real resource, long horizon."},{"name":"Kajaran · Zangezur Copper-Molybdenum","lon":46.16,"lat":39.15,"category":"orc","region":"Syunik","country":"Armenia","description":"Armenia's largest mine and taxpayer. Smelting and drying heat plus a gas-priced grid make this the strongest waste-heat-to-power case in the territory."},{"name":"Vorotan hydro cascade","lon":46.3,"lat":39.5,"category":"hydro","region":"Syunik","country":"Armenia","description":"404 MW cascade covering ~15% of national supply; ageing assets under rehabilitation."},{"name":"Pushkin Pass · Karakhach","lon":44.35,"lat":40.98,"category":"wind","region":"Lori","country":"Armenia","description":"The best-mapped wind corridor; 500 MW targeted by 2036 against almost nothing built today."},{"name":"Yerevan grid hub","lon":44.51,"lat":40.18,"category":"grid","region":"Yerevan","country":"Armenia","description":"The 2026 bottleneck: solar has outrun the grid; subsidies are shifting to solar-plus-storage. Firm, dispatchable power is suddenly valuable."},{"name":"Georgia–Armenia interconnector","lon":44.8,"lat":41.1,"category":"grid","region":"Cross-border","country":"Georgia/Armenia","description":"Back-to-back HVDC link on the emerging North–South corridor — cross-border flexibility."}];
+const categories = [
+  ['all','All','#4d8f10'], ['geothermal','Geothermal','#D9603B'], ['solar','Solar','#F2B008'],
+  ['wind','Wind','#35A3B0'], ['hydro','Hydro','#2E6DB4'], ['orc','Waste-heat · ORC','#6FA82E'], ['grid','Grid & storage','#7E6BB3']
+];
+const color = Object.fromEntries(categories.map(([id,,c]) => [id,c]));
+const label = Object.fromEntries(categories.map(([id,name]) => [id,name]));
+const svg = document.getElementById('map');
+const world = document.getElementById('world');
+const labels = document.getElementById('labels');
+const markers = document.getElementById('markers');
+const defs = document.getElementById('defs');
+const legend = document.getElementById('legend');
+const panel = document.getElementById('panel');
+const tooltip = document.getElementById('tooltip');
+const panelCategory = document.getElementById('panelCategory');
+const panelTitle = document.getElementById('panelTitle');
+const panelPlace = document.getElementById('panelPlace');
+const panelCopy = document.getElementById('panelCopy');
+const focusTag = document.getElementById('focusTag');
+let activeCategory = 'all';
+let selectedSite = null;
+let width = 0, height = 0, baseScale = 1, baseOffset = [0,0];
+let transform = { k: 1, x: 0, y: 0 };
+let dragging = null;
+let markerPositions = [];
+
+function mercator([lon, lat]) {
+  const x = lon * Math.PI / 180;
+  const y = Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+  return [x, -y];
+}
+function allCoords() {
+  const coords = [];
+  countries.features.forEach(f => f.geometry.coordinates.forEach(poly => poly.forEach(r => r.forEach(p => coords.push(p)))));
+  sites.forEach(s => coords.push([s.lon, s.lat]));
+  return coords;
+}
+function project(lonLat) {
+  const [x,y] = mercator(lonLat);
+  return [x * baseScale + baseOffset[0], y * baseScale + baseOffset[1]];
+}
+function screenPoint(lonLat) {
+  const [x,y] = project(lonLat);
+  return [x * transform.k + transform.x, y * transform.k + transform.y];
+}
+function ringPath(ring) {
+  return ring.map((p,i) => { const [x,y] = project(p); return `${i?'L':'M'}${x.toFixed(2)},${y.toFixed(2)}`; }).join(' ') + ' Z';
+}
+function featurePath(feature) {
+  return feature.geometry.coordinates.map(poly => poly.map(ringPath).join(' ')).join(' ');
+}
+function fitProjection() {
+  const rect = svg.getBoundingClientRect();
+  width = Math.max(320, rect.width); height = Math.max(320, rect.height);
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const projected = allCoords().map(mercator);
+  const xs = projected.map(p => p[0]); const ys = projected.map(p => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padX = width < 720 ? 24 : 90;
+  const padY = width < 720 ? 34 : 70;
+  baseScale = Math.min((width - padX * 2) / (maxX - minX), (height - padY * 2) / (maxY - minY));
+  baseOffset = [(width - (minX + maxX) * baseScale) / 2, (height - (minY + maxY) * baseScale) / 2 - (width < 720 ? 26 : 0)];
+}
+function renderDefs() {
+  defs.innerHTML = categories.filter(c => c[0] !== 'all').map(([id,,c]) => `<radialGradient id="glow-${id}"><stop offset="0" stop-color="${c}" stop-opacity=".58"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+}
+function renderCountries() {
+  world.innerHTML = countries.features.map(f => `<path class="country" d="${featurePath(f)}"></path>`).join('');
+  labels.innerHTML = countries.features.map(f => {
+    const pts = [];
+    f.geometry.coordinates.forEach(poly => poly[0].forEach(p => pts.push(project(p))));
+    const cx = pts.reduce((a,p)=>a+p[0],0)/pts.length, cy = pts.reduce((a,p)=>a+p[1],0)/pts.length;
+    return `<text class="country-label" data-base-x="${cx}" data-base-y="${cy}">${f.properties.name}</text>`;
+  }).join('');
+}
+function renderLegend() {
+  legend.innerHTML = categories.map(([id,name,c]) => `<button type="button" class="chip ${id === activeCategory ? 'is-active' : ''}" data-category="${id}" style="--chip-color:${c}">${name}</button>`).join('');
+}
+function renderMarkers() {
+  markers.innerHTML = sites.map((s, i) => `
+    <g class="marker" data-index="${i}" tabindex="0" role="button" aria-label="${s.name}">
+      <circle class="marker-hit"></circle>
+      <circle class="marker-glow" fill="url(#glow-${s.category})"></circle>
+      ${s.category === 'orc' ? `<circle class="marker-ring" stroke="${color.orc}"></circle>` : ''}
+      <circle class="marker-core" fill="${color[s.category]}"></circle>
+    </g>`).join('');
+  markers.querySelectorAll('.marker').forEach(el => {
+    const site = sites[Number(el.dataset.index)];
+    el.addEventListener('click', ev => { ev.stopPropagation(); openPanel(site); });
+    el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openPanel(site); } });
+    el.addEventListener('mouseenter', () => showTooltip(site));
+    el.addEventListener('mouseleave', hideTooltip);
+  });
+}
+function markerLayout() {
+  const points = sites.map((site, index) => {
+    const [x, y] = screenPoint([site.lon, site.lat]);
+    return { site, index, baseX: x, baseY: y, x, y };
+  });
+  const threshold = width < 720 ? 30 : 38;
+  const groups = [];
+  const used = new Set();
+
+  points.forEach(point => {
+    if (used.has(point.index)) return;
+    const group = [];
+    const queue = [point];
+    used.add(point.index);
+
+    while (queue.length) {
+      const current = queue.pop();
+      group.push(current);
+      points.forEach(candidate => {
+        if (used.has(candidate.index)) return;
+        const distance = Math.hypot(candidate.baseX - current.baseX, candidate.baseY - current.baseY);
+        if (distance < threshold) {
+          used.add(candidate.index);
+          queue.push(candidate);
+        }
+      });
+    }
+
+    groups.push(group);
+  });
+
+  const laidOut = [];
+  groups.forEach(group => {
+    if (group.length === 1) {
+      laidOut[group[0].index] = group[0];
+      return;
+    }
+
+    const cx = group.reduce((sum, point) => sum + point.baseX, 0) / group.length;
+    const cy = group.reduce((sum, point) => sum + point.baseY, 0) / group.length;
+    const radius = Math.min(width < 720 ? 52 : 58, 19 + group.length * 5);
+
+    group.sort((a, b) => a.index - b.index).forEach((point, order) => {
+      const angle = -Math.PI / 2 + (Math.PI * 2 * order) / group.length;
+      laidOut[point.index] = {
+        ...point,
+        x: cx + Math.cos(angle) * radius,
+        y: cy + Math.sin(angle) * radius
+      };
+    });
+  });
+
+  return laidOut;
+}
+function updateTransform() {
+  world.setAttribute('transform', `translate(${transform.x} ${transform.y}) scale(${transform.k})`);
+  labels.querySelectorAll('text').forEach(el => {
+    const x = Number(el.dataset.baseX) * transform.k + transform.x;
+    const y = Number(el.dataset.baseY) * transform.k + transform.y;
+    el.setAttribute('x', x); el.setAttribute('y', y);
+    el.setAttribute('text-anchor', 'middle');
+  });
+  markerPositions = markerLayout();
+  markers.querySelectorAll('.marker').forEach(el => {
+    const site = sites[Number(el.dataset.index)];
+    const point = markerPositions[Number(el.dataset.index)];
+    const base = site.category === 'orc' ? 7.6 : 6.2;
+    el.setAttribute('transform', `translate(${point.x} ${point.y})`);
+    el.dataset.screenX = point.x;
+    el.dataset.screenY = point.y;
+    el.classList.toggle('is-dimmed', activeCategory !== 'all' && site.category !== activeCategory);
+    el.classList.toggle('is-selected', selectedSite && selectedSite.name === site.name);
+    el.querySelector('.marker-hit').setAttribute('r', base + 9);
+    el.querySelector('.marker-glow').setAttribute('r', base * 4.7);
+    el.querySelector('.marker-core').setAttribute('r', base);
+    const ring = el.querySelector('.marker-ring');
+    if (ring) ring.setAttribute('r', base + 5);
+  });
+}
+function setZoom(nextK, center = [width / 2, height / 2]) {
+  const k = Math.max(.85, Math.min(5.2, nextK));
+  const ratio = k / transform.k;
+  transform.x = center[0] - (center[0] - transform.x) * ratio;
+  transform.y = center[1] - (center[1] - transform.y) * ratio;
+  transform.k = k;
+  updateTransform();
+}
+function openPanel(site) {
+  selectedSite = site;
+  panelCategory.textContent = label[site.category];
+  panelCategory.style.color = color[site.category];
+  panelTitle.textContent = site.name;
+  panelPlace.textContent = `${site.region} · ${site.country}`;
+  panelCopy.textContent = site.description;
+  focusTag.classList.toggle('is-visible', site.category === 'orc');
+  panel.classList.add('is-open');
+  updateTransform();
+}
+function closePanel() { selectedSite = null; panel.classList.remove('is-open'); hideTooltip(); updateTransform(); }
+function showTooltip(site) {
+  if (activeCategory !== 'all' && site.category !== activeCategory) return;
+  const index = sites.indexOf(site);
+  const point = markerPositions[index] || { x: screenPoint([site.lon, site.lat])[0], y: screenPoint([site.lon, site.lat])[1] };
+  tooltip.textContent = site.name;
+  tooltip.style.left = `${point.x}px`; tooltip.style.top = `${point.y}px`;
+  tooltip.classList.add('is-visible');
+}
+function hideTooltip() { tooltip.classList.remove('is-visible'); }
+function initEvents() {
+  legend.addEventListener('click', ev => {
+    const btn = ev.target.closest('.chip'); if (!btn) return;
+    activeCategory = btn.dataset.category;
+    selectedSite = null; panel.classList.remove('is-open'); hideTooltip(); renderLegend(); updateTransform();
+  });
+  document.querySelector('.panel-close').addEventListener('click', closePanel);
+  document.querySelector('[data-zoom="in"]').addEventListener('click', () => setZoom(transform.k * 1.35));
+  document.querySelector('[data-zoom="out"]').addEventListener('click', () => setZoom(transform.k / 1.35));
+  svg.addEventListener('click', ev => { if (ev.target === svg || ev.target.classList.contains('country')) closePanel(); });
+  svg.addEventListener('wheel', ev => { ev.preventDefault(); const rect = svg.getBoundingClientRect(); const c = [ev.clientX - rect.left, ev.clientY - rect.top]; setZoom(transform.k * (ev.deltaY < 0 ? 1.12 : .89), c); }, { passive:false });
+  svg.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.target.closest('.marker')) return; dragging = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, x: transform.x, y: transform.y }; svg.setPointerCapture(ev.pointerId); svg.classList.add('is-dragging'); });
+  svg.addEventListener('pointermove', ev => { if (!dragging) return; transform.x = dragging.x + ev.clientX - dragging.sx; transform.y = dragging.y + ev.clientY - dragging.sy; updateTransform(); });
+  svg.addEventListener('pointerup', ev => { if (dragging) { dragging = null; svg.classList.remove('is-dragging'); } });
+  svg.addEventListener('pointercancel', () => { dragging = null; svg.classList.remove('is-dragging'); });
+  window.addEventListener('resize', () => { fitProjection(); renderCountries(); updateTransform(); });
+}
+function init() { fitProjection(); renderDefs(); renderCountries(); renderLegend(); renderMarkers(); updateTransform(); initEvents(); }
+init();
+</script>
+</body>
+</html>
