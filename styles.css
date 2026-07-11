@@ -974,3 +974,10 @@ h1 span {
     text-align: left;
   }
 }
+
+/* Language switcher */
+.language-switcher{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.08)}
+.lang-button{appearance:none;border:0;background:transparent;color:rgba(255,255,255,.72);font:inherit;font-size:.72rem;font-weight:800;line-height:1;padding:7px 8px;border-radius:999px;cursor:pointer;transition:background .18s ease,color .18s ease}
+.lang-button:hover,.lang-button.is-active{background:#fff;color:#1a2016}
+@media(max-width:760px){.nav-actions{gap:8px}.nav-links{display:none}.language-switcher{margin-left:auto}.lang-button{padding:7px 7px}.nav-actions>.button{padding-inline:12px}}
+html[lang="ka"] body{font-family:Inter,"Noto Sans Georgian",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}

@@ -112,6 +112,25 @@ const categories = [
   ['all','All','#4d8f10'], ['geothermal','Geothermal','#D9603B'], ['solar','Solar','#F2B008'],
   ['wind','Wind','#35A3B0'], ['hydro','Hydro','#2E6DB4'], ['orc','Waste-heat · ORC','#6FA82E'], ['grid','Grid & storage','#7E6BB3']
 ];
+
+const mapI18n = {
+  ru: {all:'Все',geothermal:'Геотермия',solar:'Солнечная энергия',wind:'Ветер',hydro:'Гидроэнергия',orc:'Отходящее тепло · ORC',grid:'Сеть и накопители',select:'Выберите объект',focus:'Ключевое направление ENSA — Heat-to-Power',Georgia:'ГРУЗИЯ',Armenia:'АРМЕНИЯ'},
+  ka: {all:'ყველა',geothermal:'გეოთერმია',solar:'მზის ენერგია',wind:'ქარი',hydro:'ჰიდროენერგია',orc:'ნარჩენი სითბო · ORC',grid:'ქსელი და დაგროვება',select:'აირჩიეთ ობიექტი',focus:'ENSA-ს მთავარი მიმართულება — Heat-to-Power',Georgia:'საქართველო',Armenia:'სომხეთი'}
+};
+let mapLang='en';
+function applyMapLanguage(lang){
+  mapLang=['en','ru','ka'].includes(lang)?lang:'en';
+  if(mapLang==='en') {
+    categories.splice(0,categories.length,...[['all','All','#4d8f10'],['geothermal','Geothermal','#D9603B'],['solar','Solar','#F2B008'],['wind','Wind','#35A3B0'],['hydro','Hydro','#2E6DB4'],['orc','Waste-heat · ORC','#6FA82E'],['grid','Grid & storage','#7E6BB3']]);
+    panelTitle.textContent='Select a site'; focusTag.textContent='Core ENSA focus — heat-to-power';
+  } else {
+    const t=mapI18n[mapLang];
+    categories.forEach(c=>c[1]=t[c[0]]); panelTitle.textContent=t.select; focusTag.textContent=t.focus;
+  }
+  renderLegend(); renderCountries(); applyTransform();
+}
+window.addEventListener('message',e=>{if(e.data?.type==='ensa-language') applyMapLanguage(e.data.lang);});
+
 const color = Object.fromEntries(categories.map(([id,,c]) => [id,c]));
 const label = Object.fromEntries(categories.map(([id,name]) => [id,name]));
 const svg = document.getElementById('map');
@@ -180,7 +199,7 @@ function renderCountries() {
     const pts = [];
     f.geometry.coordinates.forEach(poly => poly[0].forEach(p => pts.push(project(p))));
     const cx = pts.reduce((a,p)=>a+p[0],0)/pts.length, cy = pts.reduce((a,p)=>a+p[1],0)/pts.length;
-    return `<text class="country-label" data-base-x="${cx}" data-base-y="${cy}">${f.properties.name}</text>`;
+    return `<text class="country-label" data-base-x="${cx}" data-base-y="${cy}">${mapLang==='en'?f.properties.name:(mapI18n[mapLang]?.[f.properties.name]||f.properties.name)}</text>`;
   }).join('');
 }
 function renderLegend() {
