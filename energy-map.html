@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ENSA Neoenergy Energy Potential Map</title>
+<title>ENSA Neoenergy Regional Energy Potential Map</title>
 <style>
 :root {
   --gold:#ffcf00; --lime:#7cd500; --green:#4d8f10; --ink:#1a2016;
-  --sage:#eef2e7; --land:#dbe4cd; --border:#a7bd88; --panel:#ffffff;
-  --muted:#53624c; --line:rgba(26,32,22,.12);
+  --sage:#eef2e7; --land:#dfe8d3; --border:#a9bd8c; --panel:#ffffff;
+  --muted:#53624c; --line:rgba(26,32,22,.08);
 }
 * { box-sizing:border-box; }
 html, body { margin:0; width:100%; height:100%; font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--ink); background:transparent; }
@@ -16,7 +16,7 @@ button { font:inherit; }
 .map-app { width:100%; height:100%; background:transparent; overflow:hidden; }
 .map-topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:18px 22px 10px; }
 .map-brand, .map-region { display:flex; align-items:center; gap:10px; color:var(--ink); font-weight:800; }
-.sun-mark { width:24px; height:24px; border-radius:50%; background:linear-gradient(180deg, var(--gold) 0 50%, var(--lime) 50% 100%); box-shadow:0 0 0 1px rgba(26,32,22,.12); }
+.sun-mark { width:24px; height:24px; border-radius:50%; background:linear-gradient(180deg, var(--gold) 0 50%, var(--lime) 50% 100%); }
 .map-region { color:var(--green); font-size:.9rem; text-align:right; }
 .map-intro { padding:10px 22px 14px; max-width:780px; }
 .eyebrow { margin:0 0 8px; color:var(--green); font-size:.72rem; font-weight:900; letter-spacing:.16em; text-transform:uppercase; }
@@ -26,7 +26,7 @@ h1 { margin:0 0 10px; font-size:clamp(1.7rem, 4vw, 2.8rem); line-height:1.05; le
 .map-shell { position:relative; width:100%; height:100%; margin:0; border:0; border-radius:0; background:transparent; overflow:hidden; box-shadow:none; }
 svg { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; }
 svg.is-dragging { cursor:grabbing; }
-.country { fill:var(--land); stroke:var(--border); stroke-width:1.4; vector-effect:non-scaling-stroke; }
+.country { fill:var(--land); stroke:rgba(77,143,16,.42); stroke-width:1; vector-effect:non-scaling-stroke; }
 .country-label { fill:rgba(26,32,22,.42); font-size:14px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; pointer-events:none; }
 .marker { cursor:pointer; transition:opacity .16s ease; }
 .marker.is-dimmed { opacity:.16; }
@@ -37,15 +37,15 @@ svg.is-dragging { cursor:grabbing; }
 .marker:hover .marker-glow, .marker.is-selected .marker-glow { opacity:.78; }
 .marker:hover .marker-core, .marker.is-selected .marker-core { filter:drop-shadow(0 5px 10px rgba(26,32,22,.22)); }
 .legend { position:absolute; left:16px; right:16px; bottom:14px; z-index:4; display:flex; flex-wrap:wrap; gap:8px; pointer-events:auto; }
-.chip { border:1px solid rgba(26,32,22,.12); border-radius:999px; background:rgba(255,255,255,.82); color:var(--ink); padding:8px 11px; font-size:.78rem; font-weight:850; line-height:1; cursor:pointer; box-shadow:0 8px 24px -18px rgba(26,32,22,.5); }
-.chip.is-active { background:var(--ink); color:#fff; border-color:var(--ink); }
+.chip { border:0; border-radius:999px; background:rgba(255,255,255,.78); color:var(--ink); padding:8px 11px; font-size:.78rem; font-weight:850; line-height:1; cursor:pointer; box-shadow:0 10px 28px -24px rgba(26,32,22,.5); }
+.chip.is-active { background:var(--ink); color:#fff; }
 .chip::before { content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; background:var(--chip-color, var(--green)); }
 .chip[data-category="all"]::before { background:linear-gradient(135deg, var(--gold), var(--lime)); }
 .zoom-controls { position:absolute; top:16px; right:16px; z-index:5; display:grid; gap:8px; }
-.zoom-controls button { width:38px; height:38px; border:1px solid rgba(26,32,22,.12); border-radius:8px; background:rgba(255,255,255,.9); color:var(--ink); font-size:1.2rem; font-weight:900; cursor:pointer; }
-.info-panel { position:absolute; top:16px; right:66px; z-index:6; width:min(330px, calc(100% - 102px)); border:1px solid rgba(26,32,22,.14); border-radius:12px; background:#fff; padding:20px; box-shadow:0 24px 54px -32px rgba(26,32,22,.62); transform:translateY(-8px); opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; }
+.zoom-controls button { width:38px; height:38px; border:0; border-radius:8px; background:rgba(255,255,255,.88); color:var(--ink); font-size:1.2rem; font-weight:900; cursor:pointer; box-shadow:0 12px 28px -22px rgba(26,32,22,.58); }
+.info-panel { position:absolute; top:16px; right:66px; z-index:6; width:min(330px, calc(100% - 102px)); border:0; border-radius:12px; background:rgba(255,255,255,.96); padding:20px; box-shadow:0 24px 54px -38px rgba(26,32,22,.62); transform:translateY(-8px); opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; }
 .info-panel.is-open { transform:translateY(0); opacity:1; pointer-events:auto; }
-.panel-close { position:absolute; top:10px; right:10px; width:30px; height:30px; border:0; border-radius:6px; background:rgba(26,32,22,.06); color:var(--ink); cursor:pointer; font-weight:900; }
+.panel-close { position:absolute; top:10px; right:10px; width:30px; height:30px; border:0; border-radius:6px; background:rgba(26,32,22,.05); color:var(--ink); cursor:pointer; font-weight:900; }
 .panel-kicker { margin:0 34px 8px 0; font-size:.72rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
 .panel-title { margin:0 34px 8px 0; font-size:1.25rem; line-height:1.16; font-weight:900; }
 .panel-place { margin:0 0 14px; color:#46543f; font-size:.9rem; font-weight:750; }
@@ -74,12 +74,12 @@ svg.is-dragging { cursor:grabbing; }
 <div class="map-app">
   <header class="map-topbar">
     <div class="map-brand"><span class="sun-mark" aria-hidden="true"></span><span>ensa &middot; Neoenergy</span></div>
-    <div class="map-region">Georgia &middot; Armenia — Sustainable energy potential</div>
+    <div class="map-region">Georgia &middot; Armenia — Regional energy potential</div>
   </header>
   <section class="map-intro">
     <p class="eyebrow">South Caucasus &middot; energy potential</p>
-    <h1>Where the region's clean energy actually is</h1>
-    <p class="lede">Georgia and Armenia, mapped by resource and by opportunity — from world-class solar to the industrial waste heat ENSA turns back into power. Tap a site to explore.</p>
+    <h1>Where recoverable energy can become power</h1>
+    <p class="lede">Georgia and Armenia, mapped by resource and opportunity — from renewable potential to industrial heat streams that can be converted into on-site power.</p>
   </section>
   <section class="map-shell" aria-label="Interactive map of sustainable energy potential in Georgia and Armenia">
     <svg id="map" role="img" aria-label="Georgia and Armenia energy potential map">
@@ -103,36 +103,418 @@ svg.is-dragging { cursor:grabbing; }
     </aside>
     <div class="tooltip" id="tooltip"></div>
   </section>
-  <p class="source-note">Indicative locations, for illustration.</p>
+  <p class="source-note">Indicative locations for preliminary screening.</p>
 </div>
 <script>
 const countries = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Georgia","iso":"GEO"},"geometry":{"type":"MultiPolygon","coordinates":[[[[43.4395,41.1071],[43.4334,41.1555],[43.4023,41.1766],[43.359,41.1901],[43.2793,41.1852],[43.2055,41.1992],[43.1528,41.2364],[43.141,41.2648],[43.1713,41.2879],[43.149,41.3071],[43.0571,41.3528],[42.9067,41.4668],[42.8217,41.4924],[42.7879,41.5637],[42.7541,41.5789],[42.6824,41.5857],[42.6068,41.5788],[42.5674,41.5593],[42.5079,41.4701],[42.4664,41.4398],[42.2111,41.4867],[41.9258,41.4957],[41.8235,41.4324],[41.7794,41.4405],[41.7018,41.4716],[41.5101,41.5175],[41.7018,41.7054],[41.7588,41.8171],[41.763,41.97],[41.6633,42.1469],[41.4888,42.6593],[41.4194,42.7376],[41.1287,42.8281],[41.0616,42.9309],[40.8366,43.0635],[40.524,43.121],[40.4621,43.1457],[40.1906,43.3124],[39.9783,43.4198],[40.0237,43.4849],[40.0846,43.5531],[40.1502,43.5698],[40.5189,43.512],[40.648,43.5339],[40.8017,43.4799],[40.942,43.4181],[41.0831,43.3745],[41.3582,43.3334],[41.5806,43.2192],[42.05,43.1901],[42.1223,43.2073],[42.2797,43.2281],[42.419,43.2242],[42.566,43.1551],[42.7606,43.1696],[42.89,43.1326],[42.9916,43.0915],[43.0002,43.0497],[43.0892,42.9891],[43.3479,42.8967],[43.5578,42.8445],[43.623,42.8077],[43.7826,42.747],[43.7987,42.7278],[43.7954,42.703],[43.7499,42.6575],[43.7384,42.617],[43.7599,42.5938],[43.826,42.5715],[43.9574,42.5666],[44.0047,42.5956],[44.1027,42.6164],[44.3295,42.7035],[44.5059,42.7486],[44.5765,42.7485],[44.6443,42.7347],[44.6918,42.7096],[44.7711,42.6168],[44.8505,42.7468],[44.871,42.7564],[45.0716,42.6941],[45.1603,42.675],[45.2082,42.6482],[45.3438,42.5298],[45.5629,42.5357],[45.6556,42.5177],[45.7053,42.4981],[45.7275,42.475],[45.6884,42.3574],[45.6343,42.2347],[45.6386,42.2051],[45.7266,42.1589],[45.846,42.11],[45.954,42.0354],[46.0484,42.0087],[46.2127,41.9899],[46.4299,41.891],[46.3482,41.7902],[46.3025,41.7571],[46.2019,41.7369],[46.1843,41.7021],[46.1821,41.6571],[46.1905,41.6249],[46.2035,41.6126],[46.2547,41.6021],[46.3055,41.5077],[46.385,41.4599],[46.5088,41.4056],[46.6189,41.3438],[46.6726,41.2868],[46.6264,41.1597],[46.5344,41.0886],[46.4579,41.0702],[46.1707,41.1979],[46.0312,41.1673],[45.922,41.1867],[45.7928,41.2244],[45.7255,41.2616],[45.6957,41.289],[45.7156,41.3376],[45.4223,41.4253],[45.281,41.4496],[45.2172,41.4232],[44.9759,41.2775],[44.8113,41.2594],[44.8109,41.2486],[44.8485,41.2202],[44.8414,41.2114],[44.5648,41.2082],[44.473,41.191],[44.2273,41.2133],[44.1465,41.2034],[44.0772,41.1825],[43.9092,41.159],[43.7932,41.1311],[43.4395,41.1071]]]]}},{"type":"Feature","properties":{"name":"Armenia","iso":"ARM"},"geometry":{"type":"MultiPolygon","coordinates":[[[[44.7683,39.7035],[44.7338,39.7465],[44.5604,39.8876],[44.3996,39.9958],[44.2893,40.0404],[44.178,40.0357],[44.0054,40.0141],[43.942,40.0231],[43.7917,40.0703],[43.6662,40.1264],[43.6833,40.1497],[43.7099,40.1665],[43.6781,40.2393],[43.6084,40.3566],[43.6158,40.3933],[43.5693,40.4824],[43.6679,40.5741],[43.7129,40.6478],[43.7227,40.7195],[43.6965,40.7941],[43.6316,40.929],[43.5917,40.9682],[43.5175,41.0048],[43.4553,41.0647],[43.4395,41.1071],[43.7932,41.1311],[43.9092,41.159],[44.0772,41.1825],[44.1465,41.2034],[44.2273,41.2133],[44.473,41.191],[44.5648,41.2082],[44.8414,41.2114],[44.8485,41.2202],[44.8109,41.2486],[44.8113,41.2594],[44.9759,41.2775],[45.0014,41.291],[45.0229,41.2457],[45.0848,41.1955],[45.1523,41.1751],[45.1886,41.1474],[45.1902,41.1264],[45.0707,41.1008],[45.0626,41.0881],[45.0705,41.0756],[45.1061,41.0693],[45.2734,41.0063],[45.3689,41.0049],[45.4191,40.9857],[45.4442,40.948],[45.5875,40.8469],[45.5914,40.8297],[45.5794,40.8045],[45.4014,40.7071],[45.3789,40.6736],[45.3762,40.6381],[45.4544,40.5324],[45.5695,40.4168],[45.7357,40.3291],[45.9646,40.2338],[45.9676,40.1748],[45.8859,40.0249],[45.8581,40.0113],[45.6302,40.0142],[45.596,40.0028],[45.581,39.989],[45.5798,39.9775],[45.6618,39.9562],[45.7896,39.8811],[45.8632,39.8083],[45.9399,39.7766],[46.2021,39.5945],[46.3217,39.6174],[46.4814,39.5552],[46.4881,39.5128],[46.4781,39.4751],[46.3776,39.4339],[46.3651,39.4168],[46.3652,39.4025],[46.3784,39.3823],[46.5066,39.2985],[46.5848,39.2237],[46.55,39.2014],[46.4771,39.1982],[46.4203,39.2074],[46.4003,39.1922],[46.4015,39.1677],[46.4754,39.1109],[46.4898,39.0694],[46.4906,38.9067],[46.3178,38.9126],[46.1701,38.869],[46.1145,38.8778],[46.0459,39.0175],[45.9519,39.1781],[45.9774,39.2439],[45.925,39.2819],[45.7986,39.3502],[45.7663,39.3785],[45.7842,39.4172],[45.7965,39.4881],[45.7845,39.5456],[45.7505,39.5629],[45.6874,39.5641],[45.6107,39.5498],[45.4568,39.4945],[45.3499,39.5299],[45.2525,39.5955],[45.1726,39.5706],[45.1528,39.5827],[45.1486,39.6566],[45.1246,39.6963],[45.0765,39.7428],[45.0316,39.7651],[44.8672,39.7191],[44.7683,39.7035]],[[45.0236,41.0272],[45.0287,41.0539],[45.0211,41.078],[44.9943,41.0856],[44.9614,41.0792],[44.9589,41.0526],[44.969,41.0272],[45.0021,41.0158],[45.0236,41.0272]]],[[[45.5523,40.6161],[45.5144,40.5996],[45.4788,40.607],[45.4788,40.6483],[45.5045,40.6648],[45.5342,40.664],[45.5623,40.6492],[45.5523,40.6161]]]]}}]};
 const sites = [{"name":"Zugdidi–Tsaishi geothermal field","lon":41.87,"lat":42.51,"category":"geothermal","region":"Samegrelo","country":"Georgia","description":"Heart of West Georgia's 44 geothermal fields. Deep wells run 85–98°C — the low-temperature band an ORC turbine can convert to power."},{"name":"Enguri hydropower","lon":42.03,"lat":42.77,"category":"hydro","region":"Samegrelo/Svaneti","country":"Georgia","description":"Georgia's largest hydro plant; hydro supplies ~74% of national electricity."},{"name":"Zestafoni Ferroalloy Plant","lon":43.05,"lat":42.11,"category":"orc","region":"Imereti","country":"Georgia","description":"High-temperature furnace off-gas — the largest industrial waste-heat stream in Georgia."},{"name":"Kaspi cement works","lon":44.42,"lat":41.92,"category":"orc","region":"Shida Kartli","country":"Georgia","description":"Clinker cooler and preheater exhaust — the classic waste-heat-to-power source."},{"name":"Rustavi industrial belt","lon":44.99,"lat":41.55,"category":"orc","region":"Kvemo Kartli","country":"Georgia","description":"Dense heavy-industry zone near Tbilisi — the right place to screen several adjacent waste-heat sources, not just one plant."},{"name":"Rustavi Azot fertilizer complex","lon":45.02,"lat":41.56,"category":"orc","region":"Kvemo Kartli","country":"Georgia","description":"Nitrogen and chemical production needs steam, compression and continuous utilities — exactly the operating pattern where heat recovery should be checked."},{"name":"Rustavi Steel · metallurgical plant","lon":45.00,"lat":41.53,"category":"orc","region":"Kvemo Kartli","country":"Georgia","description":"The city’s steel and metallurgical base carries furnace, reheating and off-gas heat streams that can fit industrial ORC screening."},{"name":"Tbilisi–Rustavi data & mining loads","lon":44.88,"lat":41.60,"category":"grid","region":"Tbilisi / Kvemo Kartli","country":"Georgia","description":"Mining farms and data-center loads run steadily and reject heat constantly. ORC is strongest where that load is paired with gensets, engine exhaust or higher-temperature liquid cooling."},{"name":"RMG mine · Kazreti","lon":44.55,"lat":41.42,"category":"orc","region":"Kvemo Kartli","country":"Georgia","description":"Copper–gold operation with on-site gensets — where power comes from engines, ORC economics are strongest."},{"name":"Gardabani plains","lon":45.09,"lat":41.46,"category":"solar","region":"Kvemo Kartli","country":"Georgia","description":"Southeast lowlands and Georgia's thermal-balancing hub; emerging utility-scale solar."},{"name":"Ararat & Armavir valleys","lon":44.05,"lat":40.1,"category":"solar","region":"Ararat/Armavir","country":"Armenia","description":"Armenia's solar heartland: 1,720 kWh/m² a year. National solar passed 1.1 GW in 2025."},{"name":"Masrik-1 solar · Lake Sevan","lon":45.73,"lat":40.18,"category":"solar","region":"Gegharkunik","country":"Armenia","description":"Flagship utility-scale PV; with solar ~15% of generation, the frontier is firming and storage."},{"name":"Syunik geothermal (Jermaghbyur–Karkar)","lon":46.0,"lat":39.62,"category":"geothermal","region":"Syunik","country":"Armenia","description":"Volcanic geothermal, higher-grade than Georgia's aquifers; the government's flagship geothermal prospect. Real resource, long horizon."},{"name":"Kajaran · Zangezur Copper-Molybdenum","lon":46.16,"lat":39.15,"category":"orc","region":"Syunik","country":"Armenia","description":"Armenia's largest mine and taxpayer. Smelting and drying heat plus a gas-priced grid make this the strongest waste-heat-to-power case in the territory."},{"name":"Vorotan hydro cascade","lon":46.3,"lat":39.5,"category":"hydro","region":"Syunik","country":"Armenia","description":"404 MW cascade covering ~15% of national supply; ageing assets under rehabilitation."},{"name":"Pushkin Pass · Karakhach","lon":44.35,"lat":40.98,"category":"wind","region":"Lori","country":"Armenia","description":"The best-mapped wind corridor; 500 MW targeted by 2036 against almost nothing built today."},{"name":"Yerevan grid hub","lon":44.51,"lat":40.18,"category":"grid","region":"Yerevan","country":"Armenia","description":"The 2026 bottleneck: solar has outrun the grid; subsidies are shifting to solar-plus-storage. Firm, dispatchable power is suddenly valuable."},{"name":"Georgia–Armenia interconnector","lon":44.8,"lat":41.1,"category":"grid","region":"Cross-border","country":"Georgia/Armenia","description":"Back-to-back HVDC link on the emerging North–South corridor — cross-border flexibility."}];
+const siteI18n = {
+  "en": {
+    "Zugdidi–Tsaishi geothermal field": {
+      "name": "Zugdidi–Tsaishi geothermal field",
+      "region": "Samegrelo",
+      "country": "Georgia",
+      "description": "One of western Georgia's notable geothermal areas. Wells in the 85-98°C range make it relevant for low-temperature ORC screening."
+    },
+    "Enguri hydropower": {
+      "name": "Enguri hydropower plant",
+      "region": "Samegrelo / Svaneti",
+      "country": "Georgia",
+      "description": "Georgia's largest hydropower asset and a defining part of the national generation mix."
+    },
+    "Zestafoni Ferroalloy Plant": {
+      "name": "Zestafoni ferroalloy plant",
+      "region": "Imereti",
+      "country": "Georgia",
+      "description": "High-temperature furnace off-gas makes this one of Georgia's most important industrial waste-heat screening cases."
+    },
+    "Kaspi cement works": {
+      "name": "Kaspi cement works",
+      "region": "Shida Kartli",
+      "country": "Georgia",
+      "description": "Clinker cooler and preheater exhaust streams are classic candidates for waste heat-to-power evaluation."
+    },
+    "Rustavi industrial belt": {
+      "name": "Rustavi industrial belt",
+      "region": "Kvemo Kartli",
+      "country": "Georgia",
+      "description": "A dense heavy-industry corridor near Tbilisi where several adjacent waste-heat sources should be screened together."
+    },
+    "Rustavi Azot fertilizer complex": {
+      "name": "Rustavi Azot fertilizer complex",
+      "region": "Kvemo Kartli",
+      "country": "Georgia",
+      "description": "Nitrogen and chemical production rely on continuous utilities, steam, and compression, creating the operating profile where heat recovery can be commercially relevant."
+    },
+    "Rustavi Steel · metallurgical plant": {
+      "name": "Rustavi Steel metallurgical plant",
+      "region": "Kvemo Kartli",
+      "country": "Georgia",
+      "description": "Steelmaking and metallurgical operations can produce furnace, reheating, and off-gas heat streams suitable for ORC pre-feasibility work."
+    },
+    "Tbilisi–Rustavi data & mining loads": {
+      "name": "Tbilisi–Rustavi data and mining loads",
+      "region": "Tbilisi / Kvemo Kartli",
+      "country": "Georgia",
+      "description": "Mining farms and data-center loads are relevant where steady power demand is paired with gensets, engine exhaust, grid constraints, or higher-temperature liquid cooling."
+    },
+    "RMG mine · Kazreti": {
+      "name": "RMG mine, Kazreti",
+      "region": "Kvemo Kartli",
+      "country": "Georgia",
+      "description": "Copper and gold operations with on-site power systems can create conditions where engine heat and electricity cost make ORC screening worthwhile."
+    },
+    "Gardabani plains": {
+      "name": "Gardabani plains",
+      "region": "Kvemo Kartli",
+      "country": "Georgia",
+      "description": "Georgia's south-eastern lowlands combine solar potential with thermal balancing infrastructure near the capital."
+    },
+    "Ararat & Armavir valleys": {
+      "name": "Ararat and Armavir valleys",
+      "region": "Ararat / Armavir",
+      "country": "Armenia",
+      "description": "Armenia's strongest solar corridor, where rising PV generation increases the value of firm and flexible power."
+    },
+    "Masrik-1 solar · Lake Sevan": {
+      "name": "Masrik-1 solar, Lake Sevan",
+      "region": "Gegharkunik",
+      "country": "Armenia",
+      "description": "A flagship utility-scale solar project that points to Armenia's need for complementary flexibility and storage."
+    },
+    "Syunik geothermal (Jermaghbyur–Karkar)": {
+      "name": "Syunik geothermal prospect",
+      "region": "Syunik",
+      "country": "Armenia",
+      "description": "A volcanic geothermal prospect with higher-temperature potential than low-grade aquifers, suitable for long-horizon resource evaluation."
+    },
+    "Kajaran · Zangezur Copper-Molybdenum": {
+      "name": "Kajaran, Zangezur Copper-Molybdenum",
+      "region": "Syunik",
+      "country": "Armenia",
+      "description": "A major mining and metallurgical site where process heat, drying loads, and electricity cost can support waste heat-to-power screening."
+    },
+    "Vorotan hydro cascade": {
+      "name": "Vorotan hydro cascade",
+      "region": "Syunik",
+      "country": "Armenia",
+      "description": "A major hydro cascade that remains central to system stability while the generation mix continues to evolve."
+    },
+    "Pushkin Pass · Karakhach": {
+      "name": "Pushkin Pass and Karakhach wind corridor",
+      "region": "Lori",
+      "country": "Armenia",
+      "description": "One of Armenia's better-mapped wind corridors and a relevant reference point for future renewable balancing needs."
+    },
+    "Yerevan grid hub": {
+      "name": "Yerevan grid hub",
+      "region": "Yerevan",
+      "country": "Armenia",
+      "description": "A demand and grid centre where rapid solar growth increases the value of firm, dispatchable power."
+    },
+    "Georgia–Armenia interconnector": {
+      "name": "Georgia–Armenia interconnector",
+      "region": "Cross-border",
+      "country": "Georgia / Armenia",
+      "description": "A strategic cross-border link on the emerging North-South corridor, relevant for flexibility and regional power exchange."
+    }
+  },
+  "ru": {
+    "Zugdidi–Tsaishi geothermal field": {
+      "name": "Зугдиди-Цаишинское геотермальное поле",
+      "region": "Самегрело",
+      "country": "Грузия",
+      "description": "Один из известных геотермальных районов западной Грузии. Лунки с температурой 85–98°C делают его пригодным для низкотемпературного скрининга ORC."
+    },
+    "Enguri hydropower": {
+      "name": "Ингури ГЭС",
+      "region": "Самегрело/Сванетия",
+      "country": "Грузия",
+      "description": "Крупнейший гидроэнергетический актив Грузии и определяющая часть национальной генерирующей системы."
+    },
+    "Zestafoni Ferroalloy Plant": {
+      "name": "Зестафонский завод ферросплавов",
+      "region": "Имеретия",
+      "country": "Грузия",
+      "description": "Высокотемпературные отходящие газы печи делают этот объект одним из наиболее важных объектов по экранированию промышленных отходов в Грузии."
+    },
+    "Kaspi cement works": {
+      "name": "Каспский цементный завод",
+      "region": "Шида Картли",
+      "country": "Грузия",
+      "description": "Выхлопные потоки клинкерного охладителя и подогревателя являются классическими кандидатами для оценки отходящего тепла в электроэнергию."
+    },
+    "Rustavi industrial belt": {
+      "name": "Руставский промышленный пояс",
+      "region": "Квемо Картли",
+      "country": "Грузия",
+      "description": "Плотный коридор тяжелой промышленности недалеко от Тбилиси, где несколько соседних источников отработанного тепла должны быть экранированы вместе."
+    },
+    "Rustavi Azot fertilizer complex": {
+      "name": "Комбинат удобрений «Рустави Азот»",
+      "region": "Квемо Картли",
+      "country": "Грузия",
+      "description": "Азотное и химическое производство полагаются на непрерывные коммуникации, пар и сжатие, создавая рабочий профиль, при котором рекуперация тепла может быть коммерчески актуальной."
+    },
+    "Rustavi Steel · metallurgical plant": {
+      "name": "Металлургический завод «Руставский металлургический завод»",
+      "region": "Квемо Картли",
+      "country": "Грузия",
+      "description": "Сталеплавильные и металлургические предприятия могут производить тепловые потоки печей, промежуточного нагрева и отходящих газов, подходящие для предварительного технико-экономического обоснования ORC."
+    },
+    "Tbilisi–Rustavi data & mining loads": {
+      "name": "Данные Тбилиси – Рустави и горнодобывающие нагрузки",
+      "region": "Тбилиси / Квемо Картли",
+      "country": "Грузия",
+      "description": "Майнинговые фермы и центры обработки данных актуальны там, где устойчивый спрос на электроэнергию сочетается с генераторными установками, выхлопами двигателей, ограничениями сети или высокотемпературным жидкостным охлаждением."
+    },
+    "RMG mine · Kazreti": {
+      "name": "Рудник РМГ, Казрети",
+      "region": "Квемо Картли",
+      "country": "Грузия",
+      "description": "Добыча меди и золота с использованием локальных энергосистем может создать условия, при которых затраты на тепло двигателя и электроэнергию сделают проверку ORC целесообразным."
+    },
+    "Gardabani plains": {
+      "name": "Гардабанская равнина",
+      "region": "Квемо Картли",
+      "country": "Грузия",
+      "description": "Юго-восточные низменности Грузии сочетают в себе солнечный потенциал с инфраструктурой теплового баланса вблизи столицы."
+    },
+    "Ararat & Armavir valleys": {
+      "name": "Араратская и Армавирская долины.",
+      "region": "Арарат / Армавир",
+      "country": "Армения",
+      "description": "Сильнейший солнечный коридор Армении, где рост производства фотоэлектрических систем повышает ценность устойчивой и гибкой энергетики."
+    },
+    "Masrik-1 solar · Lake Sevan": {
+      "name": "Солнечная станция Масрик-1, озеро Севан",
+      "region": "Гегаркуник",
+      "country": "Армения",
+      "description": "Флагманский солнечный проект коммунального масштаба, который указывает на потребность Армении в дополнительной гибкости и хранении энергии."
+    },
+    "Syunik geothermal (Jermaghbyur–Karkar)": {
+      "name": "Геотермальный объект Сюника",
+      "region": "Сюник",
+      "country": "Армения",
+      "description": "Вулканическая геотермальная перспектива с более высоким температурным потенциалом, чем низкосортные водоносные горизонты, подходящая для долгосрочной оценки ресурсов."
+    },
+    "Kajaran · Zangezur Copper-Molybdenum": {
+      "name": "Каджаран, Зангезур Медно-Молибденовый",
+      "region": "Сюник",
+      "country": "Армения",
+      "description": "Крупный горнодобывающий и металлургический объект, где технологическое тепло, сушка и затраты на электроэнергию могут способствовать переработке отработанного тепла в электроэнергию."
+    },
+    "Vorotan hydro cascade": {
+      "name": "Воротанский гидрокаскад",
+      "region": "Сюник",
+      "country": "Армения",
+      "description": "Крупный гидрокаскад, который остается центральным элементом стабильности системы, в то время как структура генерации продолжает развиваться."
+    },
+    "Pushkin Pass · Karakhach": {
+      "name": "Пушкинский перевал и Карахачский ветровой коридор",
+      "region": "Лори",
+      "country": "Армения",
+      "description": "Один из лучше нанесенных на карту ветровых коридоров Армении и соответствующая точка отсчета для будущих потребностей в балансировке возобновляемых источников энергии."
+    },
+    "Yerevan grid hub": {
+      "name": "Ереванский сетевой узел",
+      "region": "Ереван",
+      "country": "Армения",
+      "description": "Центр спроса и энергосистемы, где быстрый рост солнечной энергии увеличивает ценность гарантированной, управляемой электроэнергии."
+    },
+    "Georgia–Armenia interconnector": {
+      "name": "Интерконнектор Грузия-Армения",
+      "region": "Трансграничный",
+      "country": "Грузия/Армения",
+      "description": "Стратегическое трансграничное сообщение в формирующемся коридоре Север-Юг, имеющее важное значение для гибкости и регионального обмена электроэнергией."
+    }
+  },
+  "ka": {
+    "Zugdidi–Tsaishi geothermal field": {
+      "name": "ზუგდიდი–ცაიშის გეოთერმული ველი",
+      "region": "სამეგრელო",
+      "country": "საქართველოს",
+      "description": "დასავლეთ საქართველოს ერთ-ერთი გამორჩეული გეოთერმული ზონა. ჭაბურღილები 85-98°C დიაპაზონში ხდის მას რელევანტურს დაბალი ტემპერატურის ORC სკრინინგისთვის."
+    },
+    "Enguri hydropower": {
+      "name": "ენგურჰესი",
+      "region": "სამეგრელო / სვანეთი",
+      "country": "საქართველოს",
+      "description": "საქართველოს უმსხვილესი ჰიდროენერგეტიკული აქტივი და ეროვნული გენერაციის ნაზავის განმსაზღვრელი ნაწილი."
+    },
+    "Zestafoni Ferroalloy Plant": {
+      "name": "ზესტაფონის ფეროშენადნობის ქარხანა",
+      "region": "იმერეთი",
+      "country": "საქართველოს",
+      "description": "მაღალტემპერატურული ღუმელის გაზის გაჟონვა ხდის ამ ერთ-ერთ ყველაზე მნიშვნელოვან სამრეწველო ნარჩენების სითბოს სკრინინგს საქართველოში."
+    },
+    "Kaspi cement works": {
+      "name": "კასპის ცემენტის სამუშაოები",
+      "region": "შიდა ქართლი",
+      "country": "საქართველოს",
+      "description": "კლინკერის გამაგრილებელი და გამაცხელებლის გამონაბოლქვი ნაკადები კლასიკური კანდიდატებია ნარჩენების სითბოს სიმძლავრის შესაფასებლად."
+    },
+    "Rustavi industrial belt": {
+      "name": "რუსთავის სამრეწველო სარტყელი",
+      "region": "ქვემო ქართლი",
+      "country": "საქართველოს",
+      "description": "მძიმე მრეწველობის მკვრივი დერეფანი თბილისის მახლობლად, სადაც რამდენიმე მეზობელი ნარჩენი სითბოს წყარო ერთად უნდა შემოწმდეს."
+    },
+    "Rustavi Azot fertilizer complex": {
+      "name": "რუსთავის აზოტის სასუქის კომპლექსი",
+      "region": "ქვემო ქართლი",
+      "country": "საქართველოს",
+      "description": "აზოტისა და ქიმიური წარმოება ეყრდნობა უწყვეტ სარგებლობას, ორთქლსა და შეკუმშვას, რაც ქმნის სამუშაო პროფილს, სადაც სითბოს აღდგენა შეიძლება იყოს კომერციულად მნიშვნელოვანი."
+    },
+    "Rustavi Steel · metallurgical plant": {
+      "name": "რუსთავის ფოლადის მეტალურგიული ქარხანა",
+      "region": "ქვემო ქართლი",
+      "country": "საქართველოს",
+      "description": "ფოლადის დამზადებას და მეტალურგიულ ოპერაციებს შეუძლიათ წარმოქმნან ღუმელი, გადახურება და გაზიდან გასული სითბოს ნაკადები, რომლებიც შესაფერისია ORC წინასწარი ტექნიკური სამუშაოებისთვის."
+    },
+    "Tbilisi–Rustavi data & mining loads": {
+      "name": "თბილისი-რუსთავის მონაცემები და სამთო დატვირთვები",
+      "region": "თბილისი / ქვემო ქართლი",
+      "country": "საქართველოს",
+      "description": "მაინინგის მეურნეობები და მონაცემთა ცენტრის დატვირთვები აქტუალურია იქ, სადაც ენერგიის მუდმივი მოთხოვნა დაწყვილებულია გენერატორებთან, ძრავის გამონაბოლქვთან, ქსელის შეზღუდვებთან ან უფრო მაღალი ტემპერატურის თხევადი გაგრილებით."
+    },
+    "RMG mine · Kazreti": {
+      "name": "RMG მაღარო, კაზრეთი",
+      "region": "ქვემო ქართლი",
+      "country": "საქართველოს",
+      "description": "სპილენძისა და ოქროს ოპერაციებმა ადგილზე ენერგოსისტემებით შეიძლება შექმნას პირობები, სადაც ძრავის სითბოს და ელექტროენერგიის ღირებულება გახდის ORC სკრინინგს ღირებულს."
+    },
+    "Gardabani plains": {
+      "name": "გარდაბნის ვაკე",
+      "region": "ქვემო ქართლი",
+      "country": "საქართველოს",
+      "description": "საქართველოს სამხრეთ-აღმოსავლეთი დაბლობი აერთიანებს მზის პოტენციალს და თერმობალანსირების ინფრასტრუქტურას დედაქალაქთან ახლოს."
+    },
+    "Ararat & Armavir valleys": {
+      "name": "არარატის და არმავირის ხეობები",
+      "region": "არარატი / არმავირი",
+      "country": "სომხეთი",
+      "description": "სომხეთის უძლიერესი მზის დერეფანი, სადაც მზარდი PV გამომუშავება ზრდის მყარი და მოქნილი ენერგიის ღირებულებას."
+    },
+    "Masrik-1 solar · Lake Sevan": {
+      "name": "მასრიკ-1 მზის, სევანის ტბა",
+      "region": "გეღარქუნიკი",
+      "country": "სომხეთი",
+      "description": "ფლაგმანი კომუნალური მასშტაბის მზის პროექტი, რომელიც მიუთითებს სომხეთის დამატებითი მოქნილობისა და შენახვის საჭიროებაზე."
+    },
+    "Syunik geothermal (Jermaghbyur–Karkar)": {
+      "name": "სიუნიკის გეოთერმული პერსპექტივა",
+      "region": "სიუნიკი",
+      "country": "სომხეთი",
+      "description": "ვულკანური გეოთერმული პერსპექტივა უფრო მაღალი ტემპერატურული პოტენციალით, ვიდრე დაბალი კლასის წყალშემკრები ფენები, შესაფერისია გრძელი ჰორიზონტის რესურსების შესაფასებლად."
+    },
+    "Kajaran · Zangezur Copper-Molybdenum": {
+      "name": "ქაჯარანი, ზანგეზურის სპილენძ-მოლიბდენი",
+      "region": "სიუნიკი",
+      "country": "სომხეთი",
+      "description": "ძირითადი სამთო და მეტალურგიული ადგილი, სადაც პროცესის სითბო, საშრობი დატვირთვები და ელექტროენერგიის ღირებულება შეიძლება უზრუნველყოს ნარჩენების სითბოს დენის სკრინინგი."
+    },
+    "Vorotan hydro cascade": {
+      "name": "ვოროტანის ჰიდრო კასკადი",
+      "region": "სიუნიკი",
+      "country": "სომხეთი",
+      "description": "ძირითადი ჰიდრო კასკადი, რომელიც რჩება ცენტრალური სისტემის სტაბილურობისთვის, ხოლო გენერირების ნარევი განაგრძობს განვითარებას."
+    },
+    "Pushkin Pass · Karakhach": {
+      "name": "პუშკინის უღელტეხილი და კარახაჩის ქარის დერეფანი",
+      "region": "ლორი",
+      "country": "სომხეთი",
+      "description": "სომხეთის ერთ-ერთი უკეთესად შედგენილი ქარის დერეფანი და შესაბამისი საცნობარო წერტილი მომავალი განახლებადი ენერგიის დაბალანსების საჭიროებისთვის."
+    },
+    "Yerevan grid hub": {
+      "name": "ერევნის ქსელის ჰაბი",
+      "region": "ერევანი",
+      "country": "სომხეთი",
+      "description": "მოთხოვნისა და ქსელის ცენტრი, სადაც მზის სწრაფი ზრდა ზრდის მყარი, დისპეტჩერირებადი ენერგიის ღირებულებას."
+    },
+    "Georgia–Armenia interconnector": {
+      "name": "საქართველო-სომხეთის ინტერკონექტორი",
+      "region": "საზღვრისპირა",
+      "country": "საქართველო / სომხეთი",
+      "description": "სტრატეგიული ტრანსსასაზღვრო კავშირი განვითარებად ჩრდილოეთ-სამხრეთის დერეფანზე, რომელიც აქტუალურია მოქნილობისა და რეგიონალური ენერგიის გაცვლისთვის."
+    }
+  }
+};
 const categories = [
   ['all','All','#4d8f10'], ['geothermal','Geothermal','#D9603B'], ['solar','Solar','#F2B008'],
   ['wind','Wind','#35A3B0'], ['hydro','Hydro','#2E6DB4'], ['orc','Waste-heat · ORC','#6FA82E'], ['grid','Grid & storage','#7E6BB3']
 ];
 
 const mapI18n = {
-  ru: {all:'Все',geothermal:'Геотермия',solar:'Солнечная энергия',wind:'Ветер',hydro:'Гидроэнергия',orc:'Отходящее тепло · ORC',grid:'Сеть и накопители',select:'Выберите объект',focus:'Ключевое направление ENSA — Heat-to-Power',Georgia:'ГРУЗИЯ',Armenia:'АРМЕНИЯ'},
-  ka: {all:'ყველა',geothermal:'გეოთერმია',solar:'მზის ენერგია',wind:'ქარი',hydro:'ჰიდროენერგია',orc:'ნარჩენი სითბო · ORC',grid:'ქსელი და დაგროვება',select:'აირჩიეთ ობიექტი',focus:'ENSA-ს მთავარი მიმართულება — Heat-to-Power',Georgia:'საქართველო',Armenia:'სომხეთი'}
+  "en": {
+    "title": "ENSA Neoenergy Regional Energy Potential Map",
+    "region": "Georgia · Armenia — Regional energy potential",
+    "eyebrow": "South Caucasus · energy potential",
+    "heading": "Where recoverable energy can become power",
+    "lede": "Georgia and Armenia, mapped by resource and opportunity — from renewable potential to industrial heat streams that can be converted into on-site power."
+  },
+  "ru": {
+    "title": "Карта регионального энергетического потенциала ENSA Neoenergy",
+    "region": "Грузия · Армения — Региональный энергетический потенциал",
+    "eyebrow": "Южный Кавказ · энергетический потенциал",
+    "heading": "Где возобновляемая энергия может стать электроэнергией",
+    "lede": "Грузия и Армения разделены по ресурсам и возможностям — от возобновляемого потенциала до промышленных тепловых потоков, которые можно преобразовать в электроэнергию на месте.",
+    "all": "Все",
+    "geothermal": "Геотермальный",
+    "solar": "Солнечная",
+    "wind": "Ветер",
+    "hydro": "Гидро",
+    "orc": "Отходящее тепло · ORC",
+    "grid": "Сетка и хранилище",
+    "select": "Выберите энергетическую площадку",
+    "focus": "Основной фокус ENSA – производство тепла и электроэнергии",
+    "Georgia": "Грузия",
+    "Armenia": "Армения"
+  },
+  "ka": {
+    "title": "ENSA Neoenergy რეგიონალური ენერგეტიკული პოტენციური რუკა",
+    "region": "საქართველო · სომხეთი — რეგიონული ენერგეტიკული პოტენციალი",
+    "eyebrow": "სამხრეთ კავკასია · ენერგეტიკული პოტენციალი",
+    "heading": "სადაც აღდგენადი ენერგია შეიძლება გახდეს ძალა",
+    "lede": "საქართველო და სომხეთი, შედგენილი რესურსებითა და შესაძლებლობებით - განახლებადი პოტენციალიდან სამრეწველო სითბოს ნაკადებამდე, რომელიც შეიძლება გარდაიქმნას ადგილზე ელექტროენერგიად.",
+    "all": "ყველა",
+    "geothermal": "გეოთერმული",
+    "solar": "მზის",
+    "wind": "ქარი",
+    "hydro": "ჰიდრო",
+    "orc": "ნარჩენი სითბო · ORC",
+    "grid": "ბადე და საცავი",
+    "select": "აირჩიეთ ენერგეტიკული ადგილი",
+    "focus": "ძირითადი ENSA ფოკუსი - სითბოს ძალა",
+    "Georgia": "საქართველოს",
+    "Armenia": "სომხეთი"
+  }
 };
 let mapLang='en';
 function applyMapLanguage(lang){
   mapLang=['en','ru','ka'].includes(lang)?lang:'en';
+  const t=mapI18n[mapLang];
+  document.documentElement.lang=mapLang;
+  document.title=t.title;
+  document.querySelector('.map-region').textContent=t.region;
+  document.querySelector('.map-intro .eyebrow').textContent=t.eyebrow;
+  document.querySelector('.map-intro h1').textContent=t.heading;
+  document.querySelector('.map-intro .lede').textContent=t.lede;
   if(mapLang==='en') {
     categories.splice(0,categories.length,...[['all','All','#4d8f10'],['geothermal','Geothermal','#D9603B'],['solar','Solar','#F2B008'],['wind','Wind','#35A3B0'],['hydro','Hydro','#2E6DB4'],['orc','Waste-heat · ORC','#6FA82E'],['grid','Grid & storage','#7E6BB3']]);
-    panelTitle.textContent='Select a site'; focusTag.textContent='Core ENSA focus — heat-to-power';
+    if(!selectedSite) panelTitle.textContent='Select a site';
+    focusTag.textContent='Core ENSA focus — heat-to-power';
   } else {
-    const t=mapI18n[mapLang];
-    categories.forEach(c=>c[1]=t[c[0]]); panelTitle.textContent=t.select; focusTag.textContent=t.focus;
+    categories.forEach(c=>c[1]=t[c[0]]);
+    if(!selectedSite) panelTitle.textContent=t.select;
+    focusTag.textContent=t.focus;
   }
-  renderLegend(); renderCountries(); applyTransform();
+  if(selectedSite) updatePanelCopy(selectedSite);
+  renderLegend(); renderCountries(); renderMarkers(); updateTransform();
 }
-window.addEventListener('message',e=>{if(e.data?.type==='ensa-language') applyMapLanguage(e.data.lang);});
+window.addEventListener('message',e=>{if(e.origin===window.location.origin && e.data?.type==='ensa-language') applyMapLanguage(e.data.lang);});
 
 const color = Object.fromEntries(categories.map(([id,,c]) => [id,c]));
-const label = Object.fromEntries(categories.map(([id,name]) => [id,name]));
 const svg = document.getElementById('map');
 const world = document.getElementById('world');
 const labels = document.getElementById('labels');
@@ -152,6 +534,20 @@ let width = 0, height = 0, baseScale = 1, baseOffset = [0,0];
 let transform = { k: 1, x: 0, y: 0 };
 let dragging = null;
 let markerPositions = [];
+
+function categoryLabel(id) {
+  return categories.find(([category]) => category === id)?.[1] || id;
+}
+function localizedSite(site) {
+  return {...site, ...(siteI18n[mapLang]?.[site.name] || {})};
+}
+function storedMapLanguage() {
+  try {
+    return window.localStorage.getItem('ensa-language');
+  } catch {
+    return null;
+  }
+}
 
 function mercator([lon, lat]) {
   const x = lon * Math.PI / 180;
@@ -207,7 +603,7 @@ function renderLegend() {
 }
 function renderMarkers() {
   markers.innerHTML = sites.map((s, i) => `
-    <g class="marker" data-index="${i}" tabindex="0" role="button" aria-label="${s.name}">
+    <g class="marker" data-index="${i}" tabindex="0" role="button" aria-label="${localizedSite(s).name}">
       <circle class="marker-hit"></circle>
       <circle class="marker-glow" fill="url(#glow-${s.category})"></circle>
       ${s.category === 'orc' ? `<circle class="marker-ring" stroke="${color.orc}"></circle>` : ''}
@@ -310,21 +706,25 @@ function setZoom(nextK, center = [width / 2, height / 2]) {
 }
 function openPanel(site) {
   selectedSite = site;
-  panelCategory.textContent = label[site.category];
-  panelCategory.style.color = color[site.category];
-  panelTitle.textContent = site.name;
-  panelPlace.textContent = `${site.region} · ${site.country}`;
-  panelCopy.textContent = site.description;
-  focusTag.classList.toggle('is-visible', site.category === 'orc');
+  updatePanelCopy(site);
   panel.classList.add('is-open');
   updateTransform();
+}
+function updatePanelCopy(site) {
+  const copy = localizedSite(site);
+  panelCategory.textContent = categoryLabel(site.category);
+  panelCategory.style.color = color[site.category];
+  panelTitle.textContent = copy.name;
+  panelPlace.textContent = `${copy.region} · ${copy.country}`;
+  panelCopy.textContent = copy.description;
+  focusTag.classList.toggle('is-visible', site.category === 'orc');
 }
 function closePanel() { selectedSite = null; panel.classList.remove('is-open'); hideTooltip(); updateTransform(); }
 function showTooltip(site) {
   if (activeCategory !== 'all' && site.category !== activeCategory) return;
   const index = sites.indexOf(site);
   const point = markerPositions[index] || { x: screenPoint([site.lon, site.lat])[0], y: screenPoint([site.lon, site.lat])[1] };
-  tooltip.textContent = site.name;
+  tooltip.textContent = localizedSite(site).name;
   tooltip.style.left = `${point.x}px`; tooltip.style.top = `${point.y}px`;
   tooltip.classList.add('is-visible');
 }
@@ -346,7 +746,7 @@ function initEvents() {
   svg.addEventListener('pointercancel', () => { dragging = null; svg.classList.remove('is-dragging'); });
   window.addEventListener('resize', () => { fitProjection(); renderCountries(); updateTransform(); });
 }
-function init() { fitProjection(); renderDefs(); renderCountries(); renderLegend(); renderMarkers(); updateTransform(); initEvents(); }
+function init() { fitProjection(); renderDefs(); renderCountries(); renderLegend(); renderMarkers(); updateTransform(); initEvents(); applyMapLanguage(storedMapLanguage() || mapLang); }
 init();
 </script>
 </body>
