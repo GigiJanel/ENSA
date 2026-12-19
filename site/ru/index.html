@@ -385,7 +385,7 @@
 <p style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Интерактивная энергетическая карта</p>
 <p style="margin: 4px 0 0; font-size: 15px; color: #3C4535">ГЭС, солнечные, геотермальные и промышленные объекты обеих стран — и места, где утилизация тепла может окупиться.</p>
 </div>
-<a class="btn btn-ink" href="/energy-map.html" style="flex: none; background: #161C13; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; padding: 13px 18px; border-radius: 10px; text-align: center">Открыть карту</a>
+<a class="btn btn-ink" data-map-open="" href="/energy-map.html" style="flex: none; background: #161C13; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; padding: 13px 18px; border-radius: 10px; text-align: center">Открыть карту</a>
 </div>
 </section>
 
@@ -449,6 +449,13 @@
 </div>
 </footer>
 </div>
+<dialog aria-labelledby="map-dialog-title" class="map-dialog" id="map-dialog">
+<div class="map-dialog-bar">
+<p class="map-dialog-title" id="map-dialog-title">Интерактивная энергетическая карта</p>
+<button aria-label="Закрыть карту" class="map-dialog-close" data-map-close="" type="button"><span>Закрыть</span><svg aria-hidden="true" height="14" viewbox="0 0 14 14" width="14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg></button>
+</div>
+<iframe class="map-dialog-frame" data-src="/energy-map.html" title="Интерактивная энергетическая карта"></iframe>
+</dialog>
 
 <script>
 (function(){
@@ -458,6 +465,27 @@
   b.addEventListener('click', function(){ set(m.hidden); });
   m.addEventListener('click', function(e){ if(e.target.closest('a')) set(false); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') set(false); });
+})();
+</script>
+<script>
+(function(){
+  var d=document.getElementById('map-dialog');
+  if(!d||typeof d.showModal!=='function') return; // old browsers just follow the link
+  var f=d.querySelector('iframe');
+  function open(){
+    if(!f.getAttribute('src')) f.src=f.getAttribute('data-src');
+    d.showModal();
+    history.pushState({mapOpen:true}, '');
+  }
+  document.addEventListener('click', function(e){
+    var a=e.target.closest('[data-map-open]');
+    if(!a || e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button) return;
+    e.preventDefault(); open();
+  });
+  d.querySelector('[data-map-close]').addEventListener('click', function(){ d.close(); });
+  d.addEventListener('click', function(e){ if(e.target===d) d.close(); }); // click on the backdrop
+  d.addEventListener('close', function(){ if(history.state&&history.state.mapOpen) history.back(); });
+  window.addEventListener('popstate', function(){ if(d.open) d.close(); }); // phone "back" closes the map
 })();
 </script>
 </body>

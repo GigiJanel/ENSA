@@ -158,8 +158,42 @@ MENU_JS = '''<script>
 })();
 </script>'''
 
+MAP_DIALOG = '''
+<dialog id="map-dialog" class="map-dialog" aria-labelledby="map-dialog-title">
+<div class="map-dialog-bar">
+<p id="map-dialog-title" class="map-dialog-title">Interactive energy map</p>
+<button type="button" class="map-dialog-close" data-map-close aria-label="Close map"><span>Close</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+<iframe class="map-dialog-frame" title="Interactive energy map" data-src="/energy-map.html"></iframe>
+</dialog>
+'''
+
+MAP_JS = '''<script>
+(function(){
+  var d=document.getElementById('map-dialog');
+  if(!d||typeof d.showModal!=='function') return; // old browsers just follow the link
+  var f=d.querySelector('iframe');
+  function open(){
+    if(!f.getAttribute('src')) f.src=f.getAttribute('data-src');
+    d.showModal();
+    history.pushState({mapOpen:true}, '');
+  }
+  document.addEventListener('click', function(e){
+    var a=e.target.closest('[data-map-open]');
+    if(!a || e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button) return;
+    e.preventDefault(); open();
+  });
+  d.querySelector('[data-map-close]').addEventListener('click', function(){ d.close(); });
+  d.addEventListener('click', function(e){ if(e.target===d) d.close(); }); // click on the backdrop
+  d.addEventListener('close', function(){ if(history.state&&history.state.mapOpen) history.back(); });
+  window.addEventListener('popstate', function(){ if(d.open) d.close(); }); // phone "back" closes the map
+})();
+</script>'''
+
 def build_home(lang):
     html = fix_links(body_of('Main.dc.html'), lang, 'home')
+    assert html.count('href="/energy-map.html"') == 1
+    html = html.replace('href="/energy-map.html"', 'href="/energy-map.html" data-map-open') + MAP_DIALOG
     html = re.sub(r'aria-expanded="\{\{ menuOpen \}\}"', 'id="menu-btn" aria-controls="menu" aria-expanded="false"', html)
     html = re.sub(r'\s*onclick="\{\{ (toggleMenu|closeMenu) \}\}"', '', html, flags=re.I)
     html = re.sub(r'<sc-if[^>]*menuOpen[^>]*>', '<div id="menu" hidden>', html).replace('</sc-if>', '</div>')
@@ -168,7 +202,7 @@ def build_home(lang):
     lang_switch(s, lang, 'home')
     translate(s, lang)
     title, desc = META[lang]['home']
-    return head(lang, 'home', title, desc) + str(s) + '\n' + MENU_JS + '\n</body>\n</html>\n'
+    return head(lang, 'home', title, desc) + str(s) + '\n' + MENU_JS + '\n' + MAP_JS + '\n</body>\n</html>\n'
 
 def assess_js(lang):
     i = IDX.get(lang)
