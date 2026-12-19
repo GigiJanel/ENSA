@@ -1,0 +1,13 @@
+/* Production-only additions to the design stylesheet */
+body { margin: 0; }
+html { scroll-behavior: smooth; }
+[hidden] { display: none !important; }
+[id] { scroll-margin-top: 96px; }
+/* Inter has no Georgian letters: fall back to Noto Sans Georgian glyph by glyph */
+html[lang="ka"] body, html[lang="ka"] body * { font-family: Inter, "Noto Sans Georgian", system-ui, sans-serif !important; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Georgian words run long: step the mobile headings down so they never overflow */
+@media (max-width: 760px) {
+  html[lang="ka"] .hero-h1 { font-size: 30px !important; }
+  html[lang="ka"] .h2 { font-size: 27px !important; }
+}
