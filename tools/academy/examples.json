@@ -1,0 +1,44 @@
+[
+ [
+  ["HAW Hamburg · Energy Campus","https://www.haw-hamburg.de/en/research/transfer-facilities/competence-center-for-energy-transition/energy-transition-laboratories/",
+  "Germany · Laboratories linked to a research wind farm. ENSA could connect its classroom to an operator’s field data.",
+  "Германия · Лаборатории связаны с исследовательским ветропарком. Для ENSA полезна возможность работать в аудитории с данными реального объекта.",
+  "გერმანია · ლაბორატორიები კვლევით ქარის სადგურს უკავშირდება. ENSA-ს შეუძლია მეცადინეობაზე რეალური ობიექტის მონაცემები გამოიყენოს."],
+  ["NLR · Energy Systems Integration Facility","https://www.nlr.gov/esif/about",
+  "USA · Shared infrastructure for testing energy systems. A model for checking how equipment works together before deployment.",
+  "США · Общая инфраструктура для испытаний энергосистем. Полезный пример проверки совместной работы оборудования до внедрения.",
+  "აშშ · საერთო ინფრასტრუქტურა ენერგოსისტემების გამოსაცდელად. მაგალითი იმისა, როგორ შევამოწმოთ მოწყობილობების თავსებადობა დანერგვამდე."],
+  ["GRÓ · Geothermal Training Programme","https://www.grocentre.is/gtp/capacity-development-gtp/the-six-month-training-programme",
+  "Iceland · Six months of lectures, site visits and supervised research. IARE could ask each participant to solve a problem from their workplace.",
+  "Исландия · Шесть месяцев лекций, выездов и исследований под руководством наставника. В IARE слушатель мог бы защитить проект по задаче своего предприятия.",
+  "ისლანდია · ექვსთვიანი სწავლება ლექციებს, ვიზიტებსა და კვლევას მოიცავს. IARE-ის მსმენელს შეუძლია საკუთარი საწარმოს ამოცანაზე იმუშაოს."]
+ ],
+ [
+  ["TU Delft · ORCHID","https://www.tudelft.nl/en/ae/organisation/departments/flow-physics-and-technology/flight-performance-and-propulsion/propulsion-power/facilities/orchid",
+  "Netherlands · A research loop for organic fluids. A reference for comparing ORC models with measurements on a rig.",
+  "Нидерланды · Исследовательский контур с органическим рабочим телом. Ориентир для проверки расчётов ORC на стенде.",
+  "ნიდერლანდები · კვლევითი კონტური ორგანული სამუშაო ფლუიდით. მაგალითი ORC-ის გამოთვლების სტენდზე შესამოწმებლად."],
+  ["NISE · PV Test Facility","https://www.nise.res.in/departments/pv-module-systems-bos-testing",
+  "India · Testing solar modules and components. A starting point for a repeatable solar equipment comparison.",
+  "Индия · Испытания солнечных модулей и компонентов. Для учебного полигона интересна единая методика сравнения оборудования.",
+  "ინდოეთი · მზის მოდულებისა და კომპონენტების გამოცდა. სასწავლო მოედნისთვის სასარგებლოა მოწყობილობების შედარების ერთიანი მეთოდიკა."],
+  ["NTNU · Waterpower Laboratory","https://www.ntnu.edu/ept/about_waterpowerlab",
+  "Norway · Hydropower and turbomachinery education. An example of teaching turbine performance through experiments.",
+  "Норвегия · Лаборатория гидроэнергетики и турбомашин. Пример того, как изучать характеристики турбин в эксперименте.",
+  "ნორვეგია · ჰიდროენერგეტიკისა და ტურბომანქანების ლაბორატორია. აჩვენებს, როგორ შევისწავლოთ ტურბინის მახასიათებლები ცდების საშუალებით."],
+  ["DBFZ · Biogas Lab","https://www.dbfz.de/en/research/research-infrastructure/biogas-lab",
+  "Germany · Laboratory and pilot studies for industry. ENSA could commission an external assessment of local feedstocks before investing in equipment.",
+  "Германия · Лабораторные и пилотные исследования для предприятий. Для ENSA первый шаг — заказать независимую оценку местного сырья до покупки оборудования.",
+  "გერმანია · ლაბორატორიული და საპილოტე კვლევები საწარმოებისთვის. ENSA-ს შეუძლია აღჭურვილობის შეძენამდე ადგილობრივი ნედლეულის დამოუკიდებელი შეფასება შეუკვეთოს."]
+ ],
+ [
+  ["Stanford Geothermal Workshop","https://geothermal.stanford.edu/about",
+  "USA · An annual workshop since 1975. A precedent for reconvening a specialist community every year.",
+  "США · Ежегодный семинар с 1975 года. Пример того, как регулярно собирать специалистов вокруг одной научной темы.",
+  "აშშ · ყოველწლიური სემინარი 1975 წლიდან. მაგალითი იმისა, როგორ გავაერთიანოთ სპეციალისტები ერთი სამეცნიერო თემის გარშემო."],
+  ["International Seminar on ORC Power Systems","https://www.sussex.ac.uk/collaborate/events/orc2027",
+  "UK · The 2027 programme brings industry contributions and scientific papers together. A model for the proposed ORC sessions.",
+  "Великобритания · В программу 2027 года включены научные работы и выступления промышленников. Такой формат подойдёт для секций по ORC.",
+  "დიდი ბრიტანეთი · 2027 წლის პროგრამა სამეცნიერო ნაშრომებსა და საწარმოთა მოხსენებებს აერთიანებს. ეს ფორმატი ORC-ის სექციებს შეესაბამება."]
+ ]
+]

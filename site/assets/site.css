@@ -25,3 +25,18 @@ html:has(.map-dialog[open]) { overflow: hidden; }
   .map-dialog { width: 100vw; height: 100dvh; border-radius: 0; }
   .map-dialog-bar { padding: 10px 10px 10px 16px; }
 }
+.campus-link {font-weight:600!important;color:#39690d!important}
+.campus-link-block{max-width:1200px;margin:0 auto;padding:125px 32px 0}
+.campus-link-block>a{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#fff;text-decoration:none;border-radius:24px;overflow:hidden}
+.campus-link-block img{width:100%;height:100%;min-height:280px;object-fit:cover}
+.campus-link-block div{padding:clamp(24px,4vw,58px)}
+.campus-link-block small{font-size:14px;font-weight:600}
+.campus-link-block h2{color:#161c13;font-size:clamp(26px,3vw,44px);line-height:1.13;letter-spacing:-.03em;margin:15px 0 24px}
+.campus-link-block span{font-weight:600}
+@media(max-width:1100px){nav:has(.campus-link) .hide-sm{display:none!important}nav:has(.campus-link) .only-sm,#menu:has(.campus-link) .only-sm{display:flex!important}}
+@media(max-width:760px){.campus-link-block>a{grid-template-columns:1fr}.campus-link-block img{min-height:0}}
+@media(max-width:520px),(min-width:761px) and (max-width:1020px){
+ #region article>div:first-child{flex-wrap:wrap}
+ #region article dl>div{display:block!important;overflow-wrap:anywhere}
+ #region article dd{margin-top:5px!important}
+}
