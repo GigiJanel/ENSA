@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Turn the Claude Design pages into a static EN/KA/RU site for Vercel."""
+import academy
 import re, shutil, json, importlib.util, sys
 from pathlib import Path
 from bs4 import BeautifulSoup, NavigableString, Comment
@@ -114,7 +115,7 @@ def lang_switch(soup, lang, page):
             sp.append(a)
 
 def head(lang, page, title, desc):
-    path = {'home': '/', 'assess': '/assess/', '404': None}[page]
+    path = {'home': '/', 'assess': '/assess/', 'academy': '/academy/', '404': None}[page]
     fonts = 'family=Inter:wght@400;500;600;700'
     if lang == 'ka': fonts += '&family=Noto+Sans+Georgian:wght@400;500;600;700'
     alt = ''
@@ -201,6 +202,7 @@ def build_home(lang):
     s = BeautifulSoup(html, 'html.parser')
     lang_switch(s, lang, 'home')
     translate(s, lang)
+    academy.home_links(s,lang,prefix(lang)+'/academy/')
     title, desc = META[lang]['home']
     return head(lang, 'home', title, desc) + str(s) + '\n' + MENU_JS + '\n' + MAP_JS + '\n</body>\n</html>\n'
 
@@ -262,6 +264,7 @@ def build_404():
 def main():
     if OUT.exists(): shutil.rmtree(OUT)
     (OUT / 'assets').mkdir(parents=True)
+    shutil.copytree(ASSETS / 'academy', OUT / 'assets/academy')
     shutil.copy(ASSETS / 'ensa.css', OUT / 'assets/ensa.css')
     shutil.copy(ASSETS / 'ensa_black.svg', OUT / 'assets/ensa-black.svg')
     shutil.copy(ASSETS / 'ensa_white.svg', OUT / 'assets/ensa-white.svg')
@@ -272,6 +275,8 @@ def main():
     shutil.copy(TOOLS / 'favicon.svg', OUT / 'assets/favicon.svg')
     for lang in LANGS:
         d = OUT / prefix(lang).lstrip('/')
+        (d / 'academy').mkdir(parents=True, exist_ok=True)
+        (d / 'academy' / 'index.html').write_text(academy.page(lang,head,prefix))
         (d / 'assess').mkdir(parents=True, exist_ok=True)
         (d / 'index.html').write_text(build_home(lang))
         (d / 'assess' / 'index.html').write_text(build_assess(lang))
@@ -280,7 +285,7 @@ def main():
     if keep.exists():
         shutil.copytree(keep, OUT, dirs_exist_ok=True)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-    for path in ['/', '/assess/']:
+    for path in ['/', '/assess/', '/academy/']:
         for l in LANGS:
             sm.append(f'<url><loc>{SITE}{prefix(l)}{path}</loc>' + ''.join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{SITE}{prefix(x)}{path}"/>' for x in LANGS) + '</url>')
     sm.append('</urlset>')
