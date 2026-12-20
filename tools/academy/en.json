@@ -1,0 +1,139 @@
+{
+  "nav": "Campus",
+  "back": "Back to ENSA",
+  "status": "Georgia · Project concept",
+  "title": "ENSA Centre for Energy Innovation",
+  "lead": "We propose a centre in Georgia where engineers, students and industrial operators test ways to use local energy resources. Our first projects would focus on industrial waste heat and geothermal water.",
+  "jump": [
+    "Campus",
+    "Academy",
+    "Global examples",
+    "Roadmap"
+  ],
+  "model": "3D model",
+  "render": "Rendering",
+  "pause": "Pause motion",
+  "play": "Play motion",
+  "hint": "Drag to orbit. Scroll or pinch to zoom.",
+  "caption": "Concept rendering. Site and dimensions are yet to be determined.",
+  "views": [
+    [
+      "Overview",
+      "A classroom and access to an industrial site would be enough to start. This model shows what a dedicated campus could look like once demand is established."
+    ],
+    [
+      "Academy",
+      "Teams use anonymised plant data to build a heat balance and prepare a project for review."
+    ],
+    [
+      "ORC laboratory",
+      "Engineers measure temperature, flow and auxiliary power on a training rig and compare the results with their model."
+    ],
+    [
+      "Test field",
+      "Solar panels, a weather station and battery storage show how generation aligns with demand. The channel is for teaching. Field measurements would take place at operators’ sites."
+    ],
+    [
+      "Conference hall",
+      "A flexible space for project presentations, public lectures and an annual meeting of engineers, researchers and industrial clients."
+    ]
+  ],
+  "academy": "International Academy of Rankine Energy and Renewables",
+  "author": "IARE builds on Merab Janelidze’s Georgian-language course “რენკინ ენერგეტიკა”, with 48 chapters and 5 appendices over two semesters. We propose a first workshop for practising engineers and senior students.",
+  "terms": [
+    [
+      "Semester I",
+      "Thermodynamics, the Rankine cycle, working fluids and equipment. Students calculate the energy balance of a unit."
+    ],
+    [
+      "Semester II",
+      "Resource assessment, modelling, economics and Georgian case studies. Students defend a project and explain its risks."
+    ]
+  ],
+  "lab": "Concept rendering of the teaching lab",
+  "cycle": "How the organic Rankine cycle (ORC) works",
+  "units": [
+    "Evaporator",
+    "Turbine",
+    "Condenser",
+    "Pump"
+  ],
+  "explain": "Heat vaporises a working fluid. The vapour drives a turbine connected to a generator. Once cooled, the liquid returns to the evaporator.",
+  "focus": "Five research areas",
+  "focusIntro": "Each resource calls for a different test. Industrial waste heat recovery is a separate engineering focus for ENSA.",
+  "tracks": [
+    [
+      "Wind",
+      "Compare wind measurements with an industrial load profile to identify when backup power is needed."
+    ],
+    [
+      "Solar",
+      "Match rooftop solar output to daytime campus demand and assess the value of storage."
+    ],
+    [
+      "Hydropower",
+      "Use seasonal flow and head data to estimate how the available power of a small hydro plant varies."
+    ],
+    [
+      "Geothermal",
+      "Compare direct heating with generating electricity first and using the remaining heat downstream."
+    ],
+    [
+      "Bioenergy",
+      "Assess seasonal supplies of crop residues against delivery costs and local demand for heat."
+    ]
+  ],
+  "casesTitle": "Where to start in Georgia",
+  "caseIntro": "Chapters 43–45 offer three cases for screening. These are teaching scenarios. Site data and participation by operators still need confirmation.",
+  "cases": [
+    [
+      "Tsaishi",
+      "Would water temperature and flow support power generation while still providing heat for greenhouses?"
+    ],
+    [
+      "Rustavi Azot",
+      "When does surplus steam coincide with demand for electricity, heating and cooling?"
+    ],
+    [
+      "Rustavi rolling mill",
+      "How much flue gas heat could be recovered after accounting for furnace downtime, fouling and cleaning costs?"
+    ]
+  ],
+  "map": "ENSA resource map",
+  "forum": "Annual international scientific conference",
+  "agenda": "We propose a programme of research talks, student presentations and working sessions with plant operators. The first meeting could select a joint research question and supervisors. The next would review measured results. Dates and speakers are open.",
+  "world": "International examples",
+  "note": "These examples illustrate individual elements of the proposal. No affiliation with ENSA or IARE is implied. Each link leads to an official source.",
+  "groups": [
+    "Campuses and training",
+    "Specialist laboratories",
+    "Scientific meetings"
+  ],
+  "plan": "Roadmap",
+  "qualifier": "Indicative timelines start with approval to begin preparations. Each phase depends on the results of the previous one.",
+  "phases": [
+    [
+      "First 90 days",
+      "Select a measurement site, agree on data access and run a trial class. Prepare a pilot budget and a recommendation on whether to proceed."
+    ],
+    [
+      "Months 4–12",
+      "If there is sufficient demand, start the first cohort, collect measurements and seek independent review of calculations. Discuss results at the first conference."
+    ],
+    [
+      "Year two onwards",
+      "Compare leasing a lab with building a campus. Assess utilisation, operating costs, site suitability and funding before deciding."
+    ]
+  ],
+  "contact": "Propose a pilot project",
+  "ask": "A company can offer a site, a university can nominate a supervisor and an investor can support measurement or a teaching rig. Tell us what you would like to test with ENSA.",
+  "cta": "Email Merab Janelidze",
+  "pdf": "Download concept PDF",
+  "download": "Explore the project",
+  "brief": "What the operator receives",
+  "value": "ENSA engineers would prepare a heat source profile and compare three options — current operations, direct heat use and power generation. The operator receives a recommendation and a list of missing measurements. With permission, IARE would add anonymised results to a heat source register for teaching.",
+  "expand": "Full screen",
+  "close": "Close",
+  "touch": "Select a zone or open the full screen view to rotate.",
+  "menu": "Menu"
+}
