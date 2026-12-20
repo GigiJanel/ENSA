@@ -41,6 +41,18 @@ svg.is-dragging { cursor:grabbing; }
 .chip.is-active { background:var(--ink); color:#fff; }
 .chip::before { content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%; background:var(--chip-color, var(--green)); }
 .chip[data-category="all"]::before { background:linear-gradient(135deg, var(--gold), var(--lime)); }
+.map-exit {
+  position:absolute; top:max(12px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-left));
+  z-index:8; min-height:44px; padding:10px 16px; border:0; border-radius:12px;
+  background:var(--ink); color:white; font-size:14px; font-weight:650; cursor:pointer;
+  box-shadow:0 3px 12px rgba(26,32,22,.15);
+}
+.map-exit:not([hidden]) { display:flex; align-items:center; gap:9px; }
+.map-exit::before { content:""; width:14px; height:14px; background:
+  linear-gradient(45deg, transparent 44%, currentColor 45% 55%, transparent 56%),
+  linear-gradient(-45deg, transparent 44%, currentColor 45% 55%, transparent 56%); }
+.map-exit:hover { background:#354532; }
+.map-exit:focus-visible { outline:3px solid var(--green); outline-offset:3px; }
 .zoom-controls { position:absolute; top:16px; right:16px; z-index:5; display:grid; gap:8px; }
 .zoom-controls button { width:38px; height:38px; border:0; border-radius:8px; background:rgba(255,255,255,.88); color:var(--ink); font-size:1.2rem; font-weight:900; cursor:pointer; box-shadow:0 12px 28px -22px rgba(26,32,22,.58); }
 .info-panel { position:absolute; top:16px; right:66px; z-index:6; width:min(330px, calc(100% - 102px)); border:0; border-radius:12px; background:rgba(255,255,255,.96); padding:20px; box-shadow:0 24px 54px -38px rgba(26,32,22,.62); transform:translateY(-8px); opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; }
@@ -82,6 +94,7 @@ svg.is-dragging { cursor:grabbing; }
     <p class="lede">Georgia and Armenia, mapped by resource and opportunity — from renewable potential to industrial heat streams that can be converted into on-site power.</p>
   </section>
   <section class="map-shell" aria-label="Interactive map of sustainable energy potential in Georgia and Armenia">
+    <button type="button" id="mapExit" class="map-exit" hidden>Close map</button>
     <svg id="map" role="img" aria-label="Georgia and Armenia energy potential map">
       <defs id="defs"></defs>
       <g id="world"></g>
@@ -447,6 +460,7 @@ const categories = [
 
 const mapI18n = {
   "en": {
+    "closeMap": "Close map",
     "title": "ENSA Neoenergy Regional Energy Potential Map",
     "region": "Georgia · Armenia — Regional energy potential",
     "eyebrow": "South Caucasus · energy potential",
@@ -454,6 +468,7 @@ const mapI18n = {
     "lede": "Georgia and Armenia, mapped by resource and opportunity — from renewable potential to industrial heat streams that can be converted into on-site power."
   },
   "ru": {
+    "closeMap": "Закрыть карту",
     "title": "Карта регионального энергетического потенциала ENSA Neoenergy",
     "region": "Грузия · Армения — Региональный энергетический потенциал",
     "eyebrow": "Южный Кавказ · энергетический потенциал",
@@ -472,6 +487,7 @@ const mapI18n = {
     "Armenia": "Армения"
   },
   "ka": {
+    "closeMap": "რუკის დახურვა",
     "title": "ENSA Neoenergy რეგიონალური ენერგეტიკული პოტენციური რუკა",
     "region": "საქართველო · სომხეთი — რეგიონული ენერგეტიკული პოტენციალი",
     "eyebrow": "სამხრეთ კავკასია · ენერგეტიკული პოტენციალი",
@@ -490,10 +506,29 @@ const mapI18n = {
     "Armenia": "სომხეთი"
   }
 };
-let mapLang='en';
+// Embedded maps already have a close button in the home page dialog.
+const mapExit = document.getElementById('mapExit');
+const referrer = document.referrer ? new URL(document.referrer) : null;
+const fromSite = referrer?.origin === location.origin &&
+  /^\/(?:(ru|ka)\/)?(?:academy\/)?$/.exec(referrer.pathname);
+let mapLang = fromSite ? (fromSite[1] || 'en') : (storedMapLanguage() || navigator.language.split('-')[0]);
+if (window.self === window.top) {
+  mapExit.hidden = false;
+  mapExit.addEventListener('click', () => {
+    // Preserve the original page's scroll position for same-tab navigation.
+    if (fromSite && history.length > 1) history.back();
+    else location.replace(fromSite ? referrer.href : (mapLang === 'en' ? '/' : '/' + mapLang + '/'));
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.repeat) return;
+    if (selectedSite) closePanel();
+    else mapExit.click();
+  });
+}
 function applyMapLanguage(lang){
   mapLang=['en','ru','ka'].includes(lang)?lang:'en';
   const t=mapI18n[mapLang];
+  mapExit.textContent=t.closeMap;
   document.documentElement.lang=mapLang;
   document.title=t.title;
   document.querySelector('.map-region').textContent=t.region;
@@ -746,7 +781,7 @@ function initEvents() {
   svg.addEventListener('pointercancel', () => { dragging = null; svg.classList.remove('is-dragging'); });
   window.addEventListener('resize', () => { fitProjection(); renderCountries(); updateTransform(); });
 }
-function init() { fitProjection(); renderDefs(); renderCountries(); renderLegend(); renderMarkers(); updateTransform(); initEvents(); applyMapLanguage(storedMapLanguage() || mapLang); }
+function init() { fitProjection(); renderDefs(); renderCountries(); renderLegend(); renderMarkers(); updateTransform(); initEvents(); applyMapLanguage(mapLang); }
 init();
 </script>
 </body>
